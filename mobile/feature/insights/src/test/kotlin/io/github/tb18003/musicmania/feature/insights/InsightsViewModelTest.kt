@@ -10,6 +10,8 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import io.github.tb18003.musicmania.core.domain.usecase.GetInsightsUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.GetListeningStoriesUseCase
+import io.github.tb18003.musicmania.core.domain.usecase.GetWeeklyChallengesUseCase
+import io.github.tb18003.musicmania.core.model.Challenge
 import io.github.tb18003.musicmania.core.model.TimeRange
 import io.github.tb18003.musicmania.core.testing.MainDispatcherRule
 import io.github.tb18003.musicmania.core.testing.TestData
@@ -29,6 +31,7 @@ class InsightsViewModelTest {
         SavedStateHandle(),
         GetInsightsUseCase(history, TestData.fixedClock),
         GetListeningStoriesUseCase(history, TestData.fixedClock, mainDispatcherRule.testDispatcher),
+        GetWeeklyChallengesUseCase(history, TestData.fixedClock, mainDispatcherRule.testDispatcher),
     )
 
     @Test
@@ -48,6 +51,24 @@ class InsightsViewModelTest {
             val lifetime = expectMostRecentItem()
             assertEquals(TimeRange.LIFETIME, lifetime.range)
             assertEquals(2, lifetime.insights?.comparison?.current?.streams)
+        }
+    }
+
+    @Test
+    fun `this week's challenges come with the state, whatever the range`() = runTest {
+        // Last week, Monday 8 to Friday 12 June: five active days complete the consistency challenge.
+        // Today (Monday 15) one artist so far.
+        val history = InMemoryHistoryRepository().apply {
+            setEvents((0L..4L).map { TestData.play(playedAt = TestData.NOW.minus(Duration.ofDays(3 + it))) } + TestData.play())
+        }
+        val viewModel = viewModel(history)
+
+        viewModel.uiState.test {
+            val challenges = expectMostRecentItem().challenges
+            assertEquals(1, challenges?.progress?.single { it.challenge == Challenge.VARIETY }?.value)
+            assertEquals(1, challenges?.badgeCount(Challenge.CONSISTENCY))
+            viewModel.selectRange(TimeRange.LIFETIME)
+            assertEquals(challenges, expectMostRecentItem().challenges)
         }
     }
 

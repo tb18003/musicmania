@@ -115,6 +115,7 @@ describe('LeaderboardViewModel (same cases as LeaderboardViewModelTest.kt)', () 
       streams: 520,
       uniqueArtists: 33,
       currentStreak: 30,
+      badges: 0,
       topArtists: [{ name: 'Coral Echo', imageUrl: 'https://i.scdn.co/image/coral' }],
       topTracks: [{ name: 'Low Tide', imageUrl: null }],
     })
@@ -140,6 +141,7 @@ describe('LeaderboardViewModel (same cases as LeaderboardViewModelTest.kt)', () 
       streams: 3,
       uniqueArtists: 1,
       currentStreak: 1,
+      badges: 0,
       topArtists: [{ name: 'Coral Echo', imageUrl: null }],
       topTracks: [{ name: 'Low Tide', imageUrl: null }],
     })
@@ -164,6 +166,7 @@ describe('LeaderboardViewModel (same cases as LeaderboardViewModelTest.kt)', () 
       streams: 1,
       uniqueArtists: 1,
       currentStreak: 0,
+      badges: 0,
       topArtists: [],
       topTracks: [],
     })

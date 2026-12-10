@@ -90,6 +90,8 @@ data class PeriodStats(
     val uniqueTracks: Int,
     val currentStreak: Int = 0,
     val longestStreak: Int = 0,
+    /** Weekly challenges completed in the weeks that start inside the period. */
+    val badges: Int = 0,
     val topArtists: List<TopItem> = emptyList(),
     val topTracks: List<TopItem> = emptyList(),
 )
@@ -165,6 +167,7 @@ data class UserStatsResponse(
     val uniqueTracks: Int,
     val currentStreak: Int,
     val longestStreak: Int,
+    val badges: Int = 0,
     val topArtists: List<TopItem>,
     val topTracks: List<TopItem>,
 )

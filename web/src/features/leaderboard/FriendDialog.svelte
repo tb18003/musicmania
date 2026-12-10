@@ -127,6 +127,9 @@
             </div>
           {/each}
         </dl>
+        {#if stats.badges > 0}
+          <p class="badges">{ui.tp('ranking_badges', stats.badges)}</p>
+        {/if}
 
         {#if stats.topArtists.length > 0}
           <h3>{ui.t('ranking_top_artists')}</h3>
@@ -283,6 +286,11 @@
   }
   dialog:focus-visible {
     outline: none;
+  }
+  .badges {
+    margin: var(--space-3) 0 0;
+    color: var(--on-surface-variant);
+    font-size: 0.9rem;
   }
   .stats {
     display: grid;

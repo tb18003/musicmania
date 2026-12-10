@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = extensions, public;
 
-select plan(29);
+select plan(31);
 
 -- ---------------------------------------------------------------- structure
 select has_schema('musicmania');
@@ -115,6 +115,16 @@ select results_eq(
       where period_kind = 'week' and period_start = '2026-11-23' order by streak_rank$$,
     $$values ('t_three', 1::bigint, 7), ('t_one', 2::bigint, 9), ('t_two', 3::bigint, 4)$$,
     'the streak ranking orders by the current streak and carries the longest one'
+);
+
+select is(
+    (select badges from musicmania.stat_periods where spotify_user_id = 't_one' and period_kind = 'week'),
+    0,
+    'badges default to zero'
+);
+select throws_ok(
+    $$update musicmania.stat_periods set badges = -1 where spotify_user_id = 't_one'$$,
+    '23514', null, 'badges cannot be negative'
 );
 
 -- ---------------------------------------------------------------- API role at runtime

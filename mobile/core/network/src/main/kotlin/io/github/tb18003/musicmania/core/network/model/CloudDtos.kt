@@ -38,6 +38,7 @@ data class CloudPeriodStatsDto(
     val uniqueTracks: Int,
     val currentStreak: Int,
     val longestStreak: Int,
+    val badges: Int,
     val topArtists: List<CloudTopItemDto> = emptyList(),
     val topTracks: List<CloudTopItemDto> = emptyList(),
 )
@@ -92,6 +93,8 @@ data class CloudUserStatsDto(
     val uniqueTracks: Int,
     val currentStreak: Int,
     val longestStreak: Int,
+    /** Missing on servers older than the badges column. */
+    val badges: Int = 0,
     val topArtists: List<CloudTopItemDto> = emptyList(),
     val topTracks: List<CloudTopItemDto> = emptyList(),
 )

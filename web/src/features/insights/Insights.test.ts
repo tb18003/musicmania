@@ -56,6 +56,16 @@ const insights = (overrides: Partial<Insights> = {}): Insights => ({
     obsessions: [],
     rediscoveries: [],
   },
+  challenges: {
+    weekStart: '2026-06-15',
+    daysLeft: 4,
+    progress: [
+      { challenge: 'explorer', value: 2, completed: false },
+      { challenge: 'variety', value: 21, completed: true },
+      { challenge: 'consistency', value: 4, completed: false },
+    ],
+    earned: [{ weekStart: '2026-06-15', challenges: ['variety'] }],
+  },
   ...overrides,
 })
 const context = () =>
@@ -89,6 +99,17 @@ describe('InsightsScreen', () => {
     expect(screen.getByText(/9 times/)).toBeTruthy()
     expect(screen.getByText('Comeback')).toBeTruthy()
     expect(screen.getByText('After 120 days away')).toBeTruthy()
+  })
+
+  it("shows this week's challenges and the badges earned", () => {
+    render_({ range: 'FOUR_WEEKS', loading: false, insights: insights() })
+    expect(screen.getByText("This week's challenges")).toBeTruthy()
+    expect(screen.getByText('4 days left this week')).toBeTruthy()
+    expect(screen.getByRole('listitem', { name: 'Explorer: 2 of 5' })).toBeTruthy()
+    expect(screen.getByRole('listitem', { name: 'Variety: 20 of 20' })).toBeTruthy()
+    expect(screen.getByRole('listitem', { name: 'Variety badge, earned 1 time' })).toBeTruthy()
+    expect(screen.getByRole('listitem', { name: 'Explorer badge, earned 0 times' })).toBeTruthy()
+    expect(screen.getByText('Complete all three in one week for a perfect week')).toBeTruthy()
   })
 
   it('describes every chart for screen readers', () => {

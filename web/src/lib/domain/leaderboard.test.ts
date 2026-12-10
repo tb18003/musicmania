@@ -66,6 +66,22 @@ describe('buildSharedStats (BuildSharedStatsUseCase)', () => {
     expect(stats[1]?.topArtists.map((artist) => artist.name)).toEqual(['Coral Echo', 'Nova Lights'])
   })
 
+  it('each period carries the badges of the weeks that start inside it', async () => {
+    // NOW is Wednesday 25 November 2026. Monday 16 to Friday 20: five active days earn the
+    // consistency badge of that week, which starts inside the month and year but before this week.
+    const history = new InMemoryHistoryRepository()
+    await history.addPlays([16, 17, 18, 19, 20].map((day) => play({ trackName: 'Daily', playedAt: at(11, day) })))
+
+    const stats = await buildSharedStats(history, NOW)
+
+    expect(stats.map((s) => [s.period, s.badges])).toEqual([
+      ['week', 0],
+      ['month', 1],
+      ['year', 1],
+      ['all_time', 1],
+    ])
+  })
+
   it('never sends more than 10 names of at most 200 characters, nor more minutes than a period has', async () => {
     const history = new InMemoryHistoryRepository()
     await history.addPlays(

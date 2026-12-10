@@ -114,6 +114,7 @@ class FriendDialogScreenshotTest {
             // One track without a cover: the generated artwork stands in for it.
             topTracks = listOf("Low Tide", "Golden Hour Drive", "Las Luces de la Ciudad", "Static Hearts", "Echoes")
                 .map { RankedItem(it, cover(it).takeIf { _ -> it != "Echoes" }) },
+            badges = 3,
         )
     }
 }

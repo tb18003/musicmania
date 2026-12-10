@@ -115,15 +115,16 @@ class StatsRepository(private val db: Database) {
             c.update(
                 """
                 insert into musicmania.stat_periods (spotify_user_id, period_kind, period_start, minutes, streams,
-                    unique_artists, unique_tracks, current_streak, longest_streak)
-                values (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    unique_artists, unique_tracks, current_streak, longest_streak, badges)
+                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 on conflict (spotify_user_id, period_kind, period_start) do update set
                     minutes = excluded.minutes, streams = excluded.streams, unique_artists = excluded.unique_artists,
                     unique_tracks = excluded.unique_tracks, current_streak = excluded.current_streak,
-                    longest_streak = excluded.longest_streak
+                    longest_streak = excluded.longest_streak, badges = excluded.badges
                 """.trimIndent(),
                 spotifyUserId, period.kind.dbValue, start, period.minutes, period.streams,
                 period.uniqueArtists, period.uniqueTracks, period.currentStreak, period.longestStreak,
+                period.badges,
             )
             c.update(
                 "delete from musicmania.top_items where spotify_user_id = ? and period_kind = ? and period_start = ?",
@@ -222,6 +223,7 @@ class LeaderboardRepository(private val db: Database) {
         uniqueTracks = getInt("unique_tracks"),
         currentStreak = getInt("current_streak"),
         longestStreak = getInt("longest_streak"),
+        badges = getInt("badges"),
         topArtists = emptyList(),
         topTracks = emptyList(),
     )

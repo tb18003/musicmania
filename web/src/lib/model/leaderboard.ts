@@ -48,6 +48,8 @@ export interface SharedPeriodStats {
   readonly uniqueTracks: number
   readonly currentStreak: number
   readonly longestStreak: number
+  /** Weekly challenges completed in the weeks that start inside the period. */
+  readonly badges: number
   readonly topArtists: readonly RankedItem[]
   readonly topTracks: readonly RankedItem[]
 }
@@ -61,4 +63,6 @@ export interface FriendStats {
   readonly currentStreak: number
   readonly topArtists: readonly RankedItem[]
   readonly topTracks: readonly RankedItem[]
+  /** Weekly-challenge badges of the period (0 from servers that predate them). */
+  readonly badges: number
 }

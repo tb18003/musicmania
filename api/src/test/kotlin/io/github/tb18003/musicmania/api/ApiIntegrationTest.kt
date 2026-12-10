@@ -136,7 +136,7 @@ class ApiIntegrationTest {
 
     private fun stats(minutes: Int, streams: Int = 100) =
         """{"periods":[{"kind":"week","start":"$week","minutes":$minutes,"streams":$streams,"uniqueArtists":10,"uniqueTracks":40,
-           "currentStreak":2,"longestStreak":5,"topArtists":[{"name":"Nova Lights","imageUrl":"$cover"}],"topTracks":[{"name":"Glow"}]}]}"""
+           "currentStreak":2,"longestStreak":5,"badges":3,"topArtists":[{"name":"Nova Lights","imageUrl":"$cover"}],"topTracks":[{"name":"Glow"}]}]}"""
 
     // ---------------------------------------------------------------- authentication
 
@@ -255,6 +255,7 @@ class ApiIntegrationTest {
         val own = client.get("/v1/users/bruno/stats?period=week") { bearerAuth("token-bruno") }
         assertEquals(HttpStatusCode.OK, own.status)
         assertEquals("Nova Lights", own.json()["topArtists"]!!.jsonArray.single().jsonObject["name"]?.jsonPrimitive?.content)
+        assertEquals(3, own.json()["badges"]?.jsonPrimitive?.int)
     }
 
     @Test

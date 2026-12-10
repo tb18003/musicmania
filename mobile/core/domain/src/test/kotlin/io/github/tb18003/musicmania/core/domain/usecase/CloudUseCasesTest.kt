@@ -67,6 +67,24 @@ class CloudUseCasesTest {
     }
 
     @Test
+    fun `each period carries the badges of the weeks that start inside it`() = runTest {
+        // Monday 2026-06-08 to Friday: five active days earn the consistency badge of that week.
+        val busyWeek = InMemoryHistoryRepository().apply {
+            setEvents(
+                (8..12).map {
+                    TestData.play(track = "Daily", artist = "A", playedAt = Instant.parse("2026-06-%02dT10:00:00Z".format(it)))
+                },
+            )
+        }
+        val stats = BuildSharedStatsUseCase(busyWeek, TestData.fixedClock)().associate { it.period to it.badges }
+
+        assertEquals(
+            mapOf(LeaderboardPeriod.WEEK to 0, LeaderboardPeriod.MONTH to 1, LeaderboardPeriod.YEAR to 1, LeaderboardPeriod.ALL_TIME to 1),
+            stats,
+        )
+    }
+
+    @Test
     fun `top items carry their HTTPS cover, and anything else is dropped`() = runTest {
         val covers = InMemoryHistoryRepository().apply {
             setEvents(

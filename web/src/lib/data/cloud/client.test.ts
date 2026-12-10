@@ -32,6 +32,7 @@ const WEEK: SharedPeriodStats = {
   uniqueTracks: 20,
   currentStreak: 3,
   longestStreak: 9,
+  badges: 2,
   topArtists: [{ name: 'Coral Echo', imageUrl: 'https://i.scdn.co/image/coral' }],
   topTracks: [{ name: 'Low Tide', imageUrl: 'http://insecure.example/low-tide' }],
 }
@@ -68,6 +69,7 @@ describe('MusicManiaCloudClient', () => {
           uniqueTracks: 20,
           currentStreak: 3,
           longestStreak: 9,
+          badges: 2,
           topArtists: [{ name: 'Coral Echo', imageUrl: 'https://i.scdn.co/image/coral' }],
           // Only HTTPS covers are sent; the API would reject the whole upload otherwise.
           topTracks: [{ name: 'Low Tide' }],
@@ -153,6 +155,7 @@ describe('MusicManiaCloudClient', () => {
         uniqueArtists: 33,
         uniqueTracks: 200,
         currentStreak: 30,
+        badges: 4,
         topArtists: [{ name: 'Coral Echo', imageUrl: 'https://i.scdn.co/image/coral' }, { name: 'No Cover' }],
         topTracks: [{ name: 'Low Tide', imageUrl: 'javascript:alert(1)' }],
       }),
@@ -163,6 +166,15 @@ describe('MusicManiaCloudClient', () => {
       { name: 'No Cover', imageUrl: null },
     ])
     expect(result.ok && result.data.topTracks).toEqual([{ name: 'Low Tide', imageUrl: null }])
+    expect(result.ok && result.data.badges).toBe(4)
+  })
+
+  it('servers that predate badges report none', async () => {
+    const { cloud } = client(() =>
+      json({ kind: 'week', start: '2026-11-23', minutes: 1, streams: 1, uniqueArtists: 1, uniqueTracks: 1 }),
+    )
+    const result = await cloud.friendStats('ana', 'week', '2026-11-23')
+    expect(result.ok && result.data.badges).toBe(0)
   })
 
   it('friend ids are URL-encoded', async () => {

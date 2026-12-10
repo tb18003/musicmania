@@ -103,6 +103,7 @@ export class MusicManiaCloudClient implements CloudRepository {
       currentStreak: stats.currentStreak ?? 0,
       topArtists: (stats.topArtists ?? []).map(fromItemDto),
       topTracks: (stats.topTracks ?? []).map(fromItemDto),
+      badges: stats.badges ?? 0,
     })
   }
 
@@ -181,6 +182,7 @@ const toDto = (stats: SharedPeriodStats): Schemas['PeriodStats'] => ({
   uniqueTracks: stats.uniqueTracks,
   currentStreak: stats.currentStreak,
   longestStreak: stats.longestStreak,
+  badges: stats.badges,
   topArtists: stats.topArtists.map(toItemDto),
   topTracks: stats.topTracks.map(toItemDto),
 })

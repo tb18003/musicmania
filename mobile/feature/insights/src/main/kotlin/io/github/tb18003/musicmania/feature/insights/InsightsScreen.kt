@@ -97,17 +97,18 @@ fun InsightsScreen(
             }
             else -> {
                 item { PersonalityCard(insights, Modifier.staggeredEntrance(0)) }
-                item { HeatmapCard(state.heatmap, Modifier.staggeredEntrance(1)) }
-                item { StreakAndCompareRow(insights, Modifier.staggeredEntrance(2)) }
-                item { HabitsCard(insights.habits, Modifier.staggeredEntrance(3)) }
+                state.challenges?.let { challenges -> item { ChallengesCard(challenges, Modifier.staggeredEntrance(1)) } }
+                item { HeatmapCard(state.heatmap, Modifier.staggeredEntrance(2)) }
+                item { StreakAndCompareRow(insights, Modifier.staggeredEntrance(3)) }
+                item { HabitsCard(insights.habits, Modifier.staggeredEntrance(4)) }
                 state.stories?.let { stories ->
-                    if (stories.sessions.count > 0) item { SessionsCard(stories.sessions, Modifier.staggeredEntrance(4)) }
-                    if (stories.obsessions.isNotEmpty()) item { ObsessionsCard(stories.obsessions, Modifier.staggeredEntrance(5)) }
+                    if (stories.sessions.count > 0) item { SessionsCard(stories.sessions, Modifier.staggeredEntrance(5)) }
+                    if (stories.obsessions.isNotEmpty()) item { ObsessionsCard(stories.obsessions, Modifier.staggeredEntrance(6)) }
                     if (stories.rediscoveries.isNotEmpty()) {
-                        item { RediscoveriesCard(stories.rediscoveries, Modifier.staggeredEntrance(6)) }
+                        item { RediscoveriesCard(stories.rediscoveries, Modifier.staggeredEntrance(7)) }
                     }
                 }
-                item { MilestonesSection(insights.milestones, Modifier.staggeredEntrance(7)) }
+                item { MilestonesSection(insights.milestones, Modifier.staggeredEntrance(8)) }
             }
         }
     }

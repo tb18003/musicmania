@@ -19,6 +19,7 @@
   import type { MessageKey } from '$lib/ui/i18n/en'
   import { entrances } from '$lib/ui/motion'
   import type { InsightsState } from './InsightsViewModel.svelte'
+  import ChallengesCard from './ChallengesCard.svelte'
   import StoriesCards from './StoriesCards.svelte'
 
   interface Props {
@@ -87,6 +88,8 @@
           <p class="muted">{ui.t(`insights_personality_${insights.personality}_body` as MessageKey)}</p>
         </Card>
       {/if}
+
+      <ChallengesCard challenges={insights.challenges} {play} index={1} />
 
       <Card title={ui.t('insights_clock')} {play} index={1}>
         {#if peak === null}

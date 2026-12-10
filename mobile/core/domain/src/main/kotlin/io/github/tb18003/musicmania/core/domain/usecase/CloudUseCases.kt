@@ -41,6 +41,7 @@ class BuildSharedStatsUseCase @Inject constructor(
         val today = LocalDate.now(clock)
         val activeDays = history.observeDaily(TimeRange.LIFETIME.toDateRange(clock)).first().map { it.date }
         val streaks = StreakCalculator.compute(activeDays, today)
+        val challenges = computeWeeklyChallenges(history, clock)
         return LeaderboardPeriod.entries.map { period ->
             val start = period.startOf(today)
             val range = period.rangeFrom(start, clock)
@@ -54,6 +55,7 @@ class BuildSharedStatsUseCase @Inject constructor(
                 uniqueTracks = summary.uniqueTracks,
                 currentStreak = streaks.current,
                 longestStreak = streaks.longest,
+                badges = challenges.badgesSince(start),
                 topArtists = history.observeTopArtists(range, TOP_ITEMS).first().map { rankedItem(it.artistName, it.imageUrl) },
                 topTracks = history.observeTopTracks(range, TOP_ITEMS).first().map { rankedItem(it.trackName, it.imageUrl) },
             )

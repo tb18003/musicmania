@@ -125,6 +125,7 @@ describe('LeaderboardScreen', () => {
             streams: 520,
             uniqueArtists: 33,
             currentStreak: 30,
+            badges: 3,
             topArtists: [{ name: 'Coral Echo', imageUrl: 'https://i.scdn.co/image/coral' }],
             topTracks: [{ name: 'Low Tide', imageUrl: null }],
           },
@@ -138,6 +139,7 @@ describe('LeaderboardScreen', () => {
     expect(screen.getByText('Coral Echo')).toBeTruthy()
     expect(screen.getByRole('img', { name: '72% de compatibilidad musical' })).toBeTruthy()
     expect(screen.getByText('Os gusta a los dos: Coral Echo, Nova Lights')).toBeTruthy()
+    expect(screen.getByText('🏅 3 insignias de retos semanales en este periodo')).toBeTruthy()
     expect(container.querySelector('img[src="https://i.scdn.co/image/coral"]')).toBeTruthy()
     // A track without a cover shows the generated initials instead.
     expect(screen.getByText('Low Tide')).toBeTruthy()
