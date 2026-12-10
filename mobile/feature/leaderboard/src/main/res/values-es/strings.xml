@@ -31,4 +31,8 @@
     <string name="feature_leaderboard_not_allowlisted_message">Este ranking es privado. Envía tu ID de Spotify al administrador para que te añada.</string>
     <string name="feature_leaderboard_copy_id">Copiar ID de Spotify</string>
     <string name="feature_leaderboard_best_streak">Mejor: %1$s</string>
+    <string name="feature_leaderboard_compatibility">Compatibilidad musical</string>
+    <string name="feature_leaderboard_compatibility_description">%1$d%% de compatibilidad musical</string>
+    <string name="feature_leaderboard_compatibility_shared">Os gusta a los dos: %1$s</string>
+    <string name="feature_leaderboard_compatibility_none">Ningún artista en común en este periodo</string>
 </resources>

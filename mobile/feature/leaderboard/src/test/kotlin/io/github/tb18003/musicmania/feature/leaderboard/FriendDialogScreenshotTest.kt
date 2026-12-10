@@ -25,6 +25,7 @@ import coil3.request.SuccessResult
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import io.github.tb18003.musicmania.core.designsystem.theme.MusicManiaTheme
+import io.github.tb18003.musicmania.core.model.Compatibility
 import io.github.tb18003.musicmania.core.model.FriendStats
 import io.github.tb18003.musicmania.core.model.LeaderboardEntry
 import io.github.tb18003.musicmania.core.model.RankedItem
@@ -76,7 +77,12 @@ class FriendDialogScreenshotTest {
                     LeaderboardScreen(
                         state = LeaderboardUiState(
                             content = LeaderboardContent.Ranking(entries),
-                            selected = SelectedFriend("ana", friend, isLoading = false),
+                            selected = SelectedFriend(
+                                "ana",
+                                friend,
+                                isLoading = false,
+                                compatibility = Compatibility(score = 63, sharedArtists = listOf("Coral Echo", "Nova Lights")),
+                            ),
                         ),
                         actions = LeaderboardActions(),
                     )

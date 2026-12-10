@@ -10,8 +10,10 @@ import io.github.tb18003.musicmania.core.common.result.DataResult
 import io.github.tb18003.musicmania.core.domain.repository.CloudRepository
 import io.github.tb18003.musicmania.core.domain.repository.HistoryRepository
 import io.github.tb18003.musicmania.core.domain.repository.SessionRepository
+import io.github.tb18003.musicmania.core.domain.stats.CompatibilityCalculator
 import io.github.tb18003.musicmania.core.domain.stats.StreakCalculator
 import io.github.tb18003.musicmania.core.domain.stats.toDateRange
+import io.github.tb18003.musicmania.core.model.Compatibility
 import io.github.tb18003.musicmania.core.model.DateRange
 import io.github.tb18003.musicmania.core.model.FriendStats
 import io.github.tb18003.musicmania.core.model.LeaderboardEntry
@@ -41,7 +43,7 @@ class BuildSharedStatsUseCase @Inject constructor(
         val streaks = StreakCalculator.compute(activeDays, today)
         return LeaderboardPeriod.entries.map { period ->
             val start = period.startOf(today)
-            val range = rangeOf(period, start)
+            val range = period.rangeFrom(start, clock)
             val summary = history.observeSummary(range).first()
             SharedPeriodStats(
                 period = period,
@@ -56,12 +58,6 @@ class BuildSharedStatsUseCase @Inject constructor(
                 topTracks = history.observeTopTracks(range, TOP_ITEMS).first().map { rankedItem(it.trackName, it.imageUrl) },
             )
         }
-    }
-
-    private fun rangeOf(period: LeaderboardPeriod, start: LocalDate): DateRange {
-        val end = period.endExclusive(start)?.let { it.atStartOfDay(clock.zone).toInstant() }
-            ?: clock.instant().plus(Duration.ofMinutes(1))
-        return DateRange(start.atStartOfDay(clock.zone).toInstant(), end)
     }
 
     private fun rankedItem(name: String, imageUrl: String?) = RankedItem(name.take(MAX_NAME), RankedItem.safeImageUrl(imageUrl))
@@ -80,6 +76,13 @@ class BuildSharedStatsUseCase @Inject constructor(
                 LeaderboardPeriod.ALL_TIME -> 100 * 366 * MINUTES_PER_DAY
             }
     }
+}
+
+/** The instants a leaderboard period covers, from its first day (local time zone) to its end or now. */
+internal fun LeaderboardPeriod.rangeFrom(start: LocalDate, clock: Clock): DateRange {
+    val end = endExclusive(start)?.let { it.atStartOfDay(clock.zone).toInstant() }
+        ?: clock.instant().plus(Duration.ofMinutes(1))
+    return DateRange(start.atStartOfDay(clock.zone).toInstant(), end)
 }
 
 /**
@@ -123,4 +126,24 @@ class GetFriendStatsUseCase @Inject constructor(
 ) {
     suspend operator fun invoke(spotifyUserId: String, period: LeaderboardPeriod): DataResult<FriendStats> =
         cloud.friendStats(spotifyUserId, period, period.startOf(LocalDate.now(clock)))
+}
+
+/** My taste compatibility with a friend for a period: my local top 10s against the ones they shared. */
+class GetCompatibilityUseCase @Inject constructor(
+    private val history: HistoryRepository,
+    private val clock: Clock,
+) {
+    suspend operator fun invoke(period: LeaderboardPeriod, friend: FriendStats): Compatibility? {
+        val range = period.rangeFrom(period.startOf(LocalDate.now(clock)), clock)
+        return CompatibilityCalculator.compute(
+            myArtists = history.observeTopArtists(range, TOP_ITEMS).first().map { it.artistName },
+            myTracks = history.observeTopTracks(range, TOP_ITEMS).first().map { it.trackName },
+            theirArtists = friend.topArtists.map { it.name },
+            theirTracks = friend.topTracks.map { it.name },
+        )
+    }
+
+    private companion object {
+        const val TOP_ITEMS = 10
+    }
 }

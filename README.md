@@ -15,7 +15,7 @@ The only server is the optional friends ranking, which receives opt-in totals, n
 
 | | |
 |---|---|
-| 🏆 **Tops** | Tracks, artists, albums and genres for 4 weeks / 6 months / 1 year / all time, with ▲▼ NEW movement versus the previous snapshot, and a shareable cover mosaic where the most played covers are the biggest |
+| 🏆 **Tops** | Tracks, artists, albums and genres for 4 weeks / 6 months / 1 year / all time, with ▲▼ NEW movement versus the previous snapshot (all time: versus the same ranking 7 days ago), and a shareable cover mosaic where the most played covers are the biggest |
 | 🎧 **Now playing** | Live card that tints itself with the album art, with the cover spinning as a vinyl record and smooth progress (some artists hide a small easter egg) |
 | 🕰️ **On this day** | The song you played most around today's date, one to five years ago |
 | 🕘 **History** | Every play, grouped by day, kept up to date by an hourly background sync |
@@ -27,7 +27,7 @@ The only server is the optional friends ranking, which receives opt-in totals, n
 | 📱 **Widget** | Today's minutes and this week's top artist on your home screen |
 | 🎨 **Design** | Dark-first minimal UI, shared-element transitions, animated charts, Material You option, *reduce motion* support, English & Spanish |
 | 🧪 **Demo mode** | Explore everything with generated sample data, no account needed |
-| 🥇 **Friends ranking** | Optional: compare minutes, streams, streaks and artists with up to five friends (opt-in totals only) |
+| 🥇 **Friends ranking** | Optional: compare minutes, streams, streaks and artists with up to five friends (opt-in totals only), with a taste-compatibility score computed on your device |
 | 🍏 **iPhone** | The installable web app: home, tops, history, lifetime import and the ranking, no App Store needed |
 
 ## Getting started

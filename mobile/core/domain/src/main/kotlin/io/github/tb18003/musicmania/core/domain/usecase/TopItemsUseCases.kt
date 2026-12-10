@@ -15,6 +15,7 @@ import io.github.tb18003.musicmania.core.domain.stats.toDateRange
 import io.github.tb18003.musicmania.core.model.AlbumSummary
 import io.github.tb18003.musicmania.core.model.Artist
 import io.github.tb18003.musicmania.core.model.ArtistSummary
+import io.github.tb18003.musicmania.core.model.DateRange
 import io.github.tb18003.musicmania.core.model.Genre
 import io.github.tb18003.musicmania.core.model.Ranked
 import io.github.tb18003.musicmania.core.model.TimeRange
@@ -23,8 +24,10 @@ import io.github.tb18003.musicmania.core.model.TopList
 import io.github.tb18003.musicmania.core.model.Track
 import io.github.tb18003.musicmania.core.model.TrackPlayCount
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import java.time.Clock
+import java.time.Duration
 import javax.inject.Inject
 
 const val TOP_LIST_SIZE = 50
@@ -33,6 +36,27 @@ const val TOP_LIST_SIZE = 50
 internal fun Track.rankKey(): String = id ?: "$name|$primaryArtistName"
 
 internal fun Artist.rankKey(): String = id ?: name
+
+/** Local lists move against the same ranking as it stood this long ago. */
+val LOCAL_MOVEMENT_WINDOW: Duration = Duration.ofDays(7)
+
+/**
+ * A local ranking with ▲▼ NEW against the same window ending [LOCAL_MOVEMENT_WINDOW] earlier
+ * (no plays that old: movement stays unknown).
+ */
+private fun <P, T> localRanked(
+    range: DateRange,
+    observe: (DateRange) -> Flow<List<P>>,
+    key: (P) -> String,
+    build: (rank: Int, P) -> Ranked<T>,
+): Flow<List<Ranked<T>>> {
+    val before = DateRange(range.start, maxOf(range.start, range.endExclusive.minus(LOCAL_MOVEMENT_WINDOW)))
+    return combine(observe(range), observe(before)) { now, previous ->
+        val previousRanks = previous.withIndex().associate { (index, play) -> key(play) to index + 1 }
+        val movements = RankMovementCalculator.compute(now.map(key), previousRanks)
+        now.mapIndexed { index, play -> build(index + 1, play).copy(movement = movements[index]) }
+    }
+}
 
 internal fun <T> TopList<T>.toRanked(key: (T) -> String): List<Ranked<T>> {
     val movements = RankMovementCalculator.compute(items.map(key), previousRanks)
@@ -59,10 +83,10 @@ class GetTopTracksUseCase @Inject constructor(
     operator fun invoke(range: TimeRange): Flow<List<Ranked<Track>>> = if (range.isApiBacked) {
         topItems.observeTopTracks(range).map { it.toRanked { track -> track.rankKey() } }
     } else {
-        history.observeTopTracks(range.toDateRange(clock), TOP_LIST_SIZE).map { plays ->
-            plays.mapIndexed { index, play ->
-                Ranked(rank = index + 1, item = play.toTrack(), streams = play.streams, listenedMs = play.listenedMs)
-            }
+        localRanked(range.toDateRange(clock), {
+            history.observeTopTracks(it, TOP_LIST_SIZE)
+        }, { "${it.trackName}|${it.artistName}" }) { rank, play ->
+            Ranked(rank = rank, item = play.toTrack(), streams = play.streams, listenedMs = play.listenedMs)
         }
     }
 }
@@ -75,15 +99,13 @@ class GetTopArtistsUseCase @Inject constructor(
     operator fun invoke(range: TimeRange): Flow<List<Ranked<Artist>>> = if (range.isApiBacked) {
         topItems.observeTopArtists(range).map { it.toRanked { artist -> artist.rankKey() } }
     } else {
-        history.observeTopArtists(range.toDateRange(clock), TOP_LIST_SIZE).map { plays ->
-            plays.mapIndexed { index, play ->
-                Ranked(
-                    rank = index + 1,
-                    item = Artist(id = null, name = play.artistName, imageUrl = play.imageUrl),
-                    streams = play.streams,
-                    listenedMs = play.listenedMs,
-                )
-            }
+        localRanked(range.toDateRange(clock), { history.observeTopArtists(it, TOP_LIST_SIZE) }, { it.artistName }) { rank, play ->
+            Ranked(
+                rank = rank,
+                item = Artist(id = null, name = play.artistName, imageUrl = play.imageUrl),
+                streams = play.streams,
+                listenedMs = play.listenedMs,
+            )
         }
     }
 }
@@ -98,19 +120,19 @@ class GetTopAlbumsUseCase @Inject constructor(
             TopDerivations.albumsFromTracks(list.items).mapIndexed { index, album -> Ranked(index + 1, album) }
         }
     } else {
-        history.observeTopAlbums(range.toDateRange(clock), TOP_LIST_SIZE).map { plays ->
-            plays.mapIndexed { index, play ->
-                Ranked(
-                    rank = index + 1,
-                    item = TopAlbum(
-                        album = AlbumSummary(id = null, name = play.albumName, imageUrl = play.imageUrl),
-                        artistName = play.artistName,
-                        score = play.streams.toDouble(),
-                    ),
-                    streams = play.streams,
-                    listenedMs = play.listenedMs,
-                )
-            }
+        localRanked(range.toDateRange(clock), {
+            history.observeTopAlbums(it, TOP_LIST_SIZE)
+        }, { "${it.albumName}|${it.artistName}" }) { rank, play ->
+            Ranked(
+                rank = rank,
+                item = TopAlbum(
+                    album = AlbumSummary(id = null, name = play.albumName, imageUrl = play.imageUrl),
+                    artistName = play.artistName,
+                    score = play.streams.toDouble(),
+                ),
+                streams = play.streams,
+                listenedMs = play.listenedMs,
+            )
         }
     }
 }

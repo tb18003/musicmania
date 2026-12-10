@@ -14,9 +14,11 @@ import io.github.tb18003.musicmania.core.common.result.AppError
 import io.github.tb18003.musicmania.core.common.result.DataResult
 import io.github.tb18003.musicmania.core.domain.repository.CloudRepository
 import io.github.tb18003.musicmania.core.domain.repository.UserRepository
+import io.github.tb18003.musicmania.core.domain.usecase.GetCompatibilityUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.GetFriendStatsUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.GetLeaderboardUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.PublishListeningStatsUseCase
+import io.github.tb18003.musicmania.core.model.Compatibility
 import io.github.tb18003.musicmania.core.model.FriendStats
 import io.github.tb18003.musicmania.core.model.LeaderboardEntry
 import io.github.tb18003.musicmania.core.model.LeaderboardMetric
@@ -44,11 +46,15 @@ sealed interface LeaderboardContent {
     data class Error(val error: AppError) : LeaderboardContent
 }
 
-/** The friend whose details dialog is open; [stats] stays null while loading or after a failure. */
+/**
+ * The friend whose details dialog is open; [stats] stays null while loading or after a failure.
+ * [compatibility] compares my local tops for the period with theirs (null without data).
+ */
 data class SelectedFriend(
     val spotifyUserId: String,
     val stats: FriendStats? = null,
     val isLoading: Boolean = true,
+    val compatibility: Compatibility? = null,
 )
 
 data class LeaderboardUiState(
@@ -66,6 +72,7 @@ class LeaderboardViewModel @Inject constructor(
     private val userRepository: UserRepository,
     private val getLeaderboard: GetLeaderboardUseCase,
     private val getFriendStats: GetFriendStatsUseCase,
+    private val getCompatibility: GetCompatibilityUseCase,
     private val publishStats: PublishListeningStatsUseCase,
 ) : ViewModel() {
     private val state = MutableStateFlow(
@@ -119,10 +126,12 @@ class LeaderboardViewModel @Inject constructor(
     fun openFriend(spotifyUserId: String) {
         state.update { it.copy(selected = SelectedFriend(spotifyUserId)) }
         viewModelScope.launch {
-            val stats = (getFriendStats(spotifyUserId, state.value.period) as? DataResult.Success)?.data
+            val period = state.value.period
+            val stats = (getFriendStats(spotifyUserId, period) as? DataResult.Success)?.data
+            val compatibility = stats?.let { getCompatibility(period, it) }
             state.update { current ->
                 if (current.selected?.spotifyUserId == spotifyUserId) {
-                    current.copy(selected = SelectedFriend(spotifyUserId, stats, isLoading = false))
+                    current.copy(selected = SelectedFriend(spotifyUserId, stats, isLoading = false, compatibility = compatibility))
                 } else {
                     current
                 }

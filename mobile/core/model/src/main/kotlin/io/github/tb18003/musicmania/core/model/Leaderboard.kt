@@ -113,3 +113,13 @@ data class FriendStats(
     val topArtists: List<RankedItem>,
     val topTracks: List<RankedItem>,
 )
+
+/**
+ * How close my taste is to a friend's for one period, from both top-10 lists (computed on device).
+ * @property score 0–100.
+ * @property sharedArtists artists in both top lists, in my order.
+ */
+data class Compatibility(
+    val score: Int,
+    val sharedArtists: List<String>,
+)

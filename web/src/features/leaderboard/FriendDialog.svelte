@@ -89,6 +89,36 @@
             value: `${number(stats.currentStreak)} ${ui.tp('home_days_unit', stats.currentStreak)}`,
           },
         ]}
+        <!-- Comparing with myself would always say 100 %. -->
+        {#if friend.compatibility && !entry?.isMe}
+          {@const match = friend.compatibility}
+          <section class="match">
+            <div class="ring" role="img" aria-label={ui.t('ranking_compatibility_description', { score: match.score })}>
+              <svg viewBox="0 0 36 36" width="64" height="64" aria-hidden="true">
+                <circle cx="18" cy="18" r="15.5" class="track" />
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="15.5"
+                  class="value"
+                  pathLength="100"
+                  stroke-dasharray="{match.score} 100"
+                  transform="rotate(-90 18 18)"
+                />
+              </svg>
+              <span aria-hidden="true">{match.score}%</span>
+            </div>
+            <div class="match-text">
+              <strong>{ui.t('ranking_compatibility')}</strong>
+              <span class="muted">
+                {match.sharedArtists.length > 0
+                  ? ui.t('ranking_compatibility_shared', { artists: match.sharedArtists.join(', ') })
+                  : ui.t('ranking_compatibility_none')}
+              </span>
+            </div>
+          </section>
+        {/if}
+
         <dl class="stats">
           {#each tiles as tile (tile.label)}
             <div>
@@ -164,6 +194,52 @@
     from {
       opacity: 0;
     }
+  }
+  .match {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-3);
+    padding: var(--space-4);
+    border-radius: var(--radius-m);
+    background: var(--surface-highest);
+  }
+  .ring {
+    position: relative;
+    flex: none;
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+  }
+  .ring svg {
+    position: absolute;
+    inset: 0;
+  }
+  .ring circle {
+    fill: none;
+    stroke-width: 3.5;
+  }
+  .ring .track {
+    stroke: var(--surface-high);
+  }
+  .ring .value {
+    stroke: var(--primary);
+    stroke-linecap: round;
+  }
+  .ring span {
+    font-weight: 700;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .match-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .match-text .muted {
+    font-size: 0.85rem;
   }
   .sheet {
     padding: var(--space-4) var(--space-4) var(--space-5);

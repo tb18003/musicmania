@@ -10,9 +10,12 @@ import app.cash.turbine.test
 import io.github.tb18003.musicmania.core.common.result.AppError
 import io.github.tb18003.musicmania.core.common.result.DataResult
 import io.github.tb18003.musicmania.core.model.DateRange
+import io.github.tb18003.musicmania.core.model.FriendStats
+import io.github.tb18003.musicmania.core.model.LeaderboardPeriod
 import io.github.tb18003.musicmania.core.model.ListeningPersonality
 import io.github.tb18003.musicmania.core.model.NowPlaying
 import io.github.tb18003.musicmania.core.model.RankMovement
+import io.github.tb18003.musicmania.core.model.RankedItem
 import io.github.tb18003.musicmania.core.model.TimeRange
 import io.github.tb18003.musicmania.core.model.TopList
 import io.github.tb18003.musicmania.core.testing.TestData
@@ -62,6 +65,64 @@ class GetTopTracksUseCaseTest {
 
         assertEquals(listOf("Y", "X"), ranked.map { it.item.name })
         assertEquals(2, ranked.first().streams)
+    }
+
+    @Test
+    fun `lifetime movement compares with the ranking a week ago`() = runTest {
+        val old = TestData.NOW.minus(Duration.ofDays(900))
+        val lastMonth = TestData.NOW.minus(Duration.ofDays(30))
+        history.setEvents(
+            listOf(
+                TestData.play(track = "Old", playedAt = old),
+                TestData.play(track = "Old", playedAt = old.plusSeconds(600)),
+                TestData.play(track = "Rising", playedAt = lastMonth),
+                TestData.play(track = "Rising"),
+                TestData.play(track = "Rising", playedAt = TestData.NOW.minusSeconds(600)),
+                TestData.play(track = "Fresh", playedAt = TestData.NOW.minusSeconds(1_200)),
+            ),
+        )
+
+        val ranked = useCase(TimeRange.LIFETIME).first()
+
+        assertEquals(listOf("Rising", "Old", "Fresh"), ranked.map { it.item.name })
+        assertEquals(listOf(RankMovement.Up(1), RankMovement.Down(1), RankMovement.New), ranked.map { it.movement })
+    }
+
+    @Test
+    fun `without plays older than a week lifetime movement is unknown`() = runTest {
+        history.setEvents(listOf(TestData.play(track = "Y")))
+
+        assertEquals(RankMovement.Unknown, useCase(TimeRange.LIFETIME).first().single().movement)
+    }
+}
+
+class GetCompatibilityUseCaseTest {
+    @Test
+    fun `compares my week with what the friend shared`() = runTest {
+        val history = InMemoryHistoryRepository()
+        history.setEvents(
+            listOf(
+                TestData.play(track = "Song", artist = "Coral Echo"),
+                TestData.play(track = "Song", artist = "Coral Echo", playedAt = TestData.NOW.minusSeconds(600)),
+                TestData.play(track = "Other", artist = "Nova Lights", playedAt = TestData.NOW.minusSeconds(1_200)),
+            ),
+        )
+        val friend = FriendStats(
+            spotifyUserId = "ana",
+            displayName = "Ana",
+            minutes = 10,
+            streams = 3,
+            uniqueArtists = 2,
+            currentStreak = 1,
+            topArtists = listOf(RankedItem("coral echo"), RankedItem("Someone Else")),
+            topTracks = listOf(RankedItem("Song")),
+        )
+
+        val compatibility = GetCompatibilityUseCase(history, TestData.fixedClock)(LeaderboardPeriod.WEEK, friend)
+
+        assertEquals(listOf("Coral Echo"), compatibility?.sharedArtists)
+        // Artists: Coral Echo shared at 1 -> 1 / 1.5; tracks: Song at 1 -> 1 / ((1.5 + 1) / 2) = 0.8. 71 %.
+        assertEquals(71, compatibility?.score)
     }
 }
 

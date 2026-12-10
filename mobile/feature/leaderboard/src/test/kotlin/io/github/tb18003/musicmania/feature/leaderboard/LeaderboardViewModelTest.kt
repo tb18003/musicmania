@@ -9,9 +9,11 @@ package io.github.tb18003.musicmania.feature.leaderboard
 import androidx.lifecycle.SavedStateHandle
 import io.github.tb18003.musicmania.core.common.result.AppError
 import io.github.tb18003.musicmania.core.domain.usecase.BuildSharedStatsUseCase
+import io.github.tb18003.musicmania.core.domain.usecase.GetCompatibilityUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.GetFriendStatsUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.GetLeaderboardUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.PublishListeningStatsUseCase
+import io.github.tb18003.musicmania.core.model.Compatibility
 import io.github.tb18003.musicmania.core.model.FriendStats
 import io.github.tb18003.musicmania.core.model.LeaderboardEntry
 import io.github.tb18003.musicmania.core.model.LeaderboardMetric
@@ -36,6 +38,7 @@ class LeaderboardViewModelTest {
 
     private val cloud = FakeCloudRepository()
     private val clock = TestData.fixedClock
+    private val history = InMemoryHistoryRepository()
 
     private fun viewModel(handle: SavedStateHandle = SavedStateHandle()) = LeaderboardViewModel(
         savedStateHandle = handle,
@@ -43,6 +46,7 @@ class LeaderboardViewModelTest {
         userRepository = FakeUserRepository(),
         getLeaderboard = GetLeaderboardUseCase(cloud, clock),
         getFriendStats = GetFriendStatsUseCase(cloud, clock),
+        getCompatibility = GetCompatibilityUseCase(history, clock),
         publishStats = PublishListeningStatsUseCase(
             cloud,
             FakeSessionRepository(),
@@ -164,6 +168,12 @@ class LeaderboardViewModelTest {
         val selected = viewModel.uiState.value.selected
         assertEquals(false, selected?.isLoading)
         assertEquals(listOf(coral), selected?.stats?.topArtists)
+        assertNull(selected?.compatibility) // nothing played locally this week
+
+        viewModel.closeFriend()
+        history.setEvents(listOf(TestData.play(track = "Low Tide", artist = "Coral Echo")))
+        viewModel.openFriend("ana")
+        assertEquals(Compatibility(score = 100, sharedArtists = listOf("Coral Echo")), viewModel.uiState.value.selected?.compatibility)
 
         viewModel.closeFriend()
         assertNull(viewModel.uiState.value.selected)

@@ -128,6 +128,7 @@ describe('LeaderboardScreen', () => {
             topArtists: [{ name: 'Coral Echo', imageUrl: 'https://i.scdn.co/image/coral' }],
             topTracks: [{ name: 'Low Tide', imageUrl: null }],
           },
+          compatibility: { score: 72, sharedArtists: ['Coral Echo', 'Nova Lights'] },
         },
       }),
     })
@@ -135,6 +136,8 @@ describe('LeaderboardScreen', () => {
     expect(screen.getByRole('heading', { name: 'Ana' })).toBeTruthy()
     expect(screen.getByText('#1 · 1510 min')).toBeTruthy()
     expect(screen.getByText('Coral Echo')).toBeTruthy()
+    expect(screen.getByRole('img', { name: '72% de compatibilidad musical' })).toBeTruthy()
+    expect(screen.getByText('Os gusta a los dos: Coral Echo, Nova Lights')).toBeTruthy()
     expect(container.querySelector('img[src="https://i.scdn.co/image/coral"]')).toBeTruthy()
     // A track without a cover shows the generated initials instead.
     expect(screen.getByText('Low Tide')).toBeTruthy()
@@ -160,7 +163,7 @@ describe('LeaderboardScreen', () => {
       props: {
         state: state({
           content: { kind: 'ranking', entries },
-          selected: { spotifyUserId: 'ana', loading: false, stats: null },
+          selected: { spotifyUserId: 'ana', loading: false, stats: null, compatibility: null },
         }),
         ...callbacks(),
       },

@@ -14,6 +14,7 @@ import {
   type SharedPeriodStats,
 } from '$lib/model/leaderboard'
 import { success, type DataResult } from '$lib/model/result'
+import { compatibility, type Compatibility } from './compatibility'
 import { addDays, localDateOf, startOfDay, weekStart, type LocalDate } from './dates'
 import type { CloudRepository, HistoryRepository } from './repositories'
 import { computeStreaks, SummaryAccumulator } from './stats'
@@ -140,7 +141,7 @@ export class PublishListeningStats {
 }
 
 export class GetLeaderboard {
-  constructor(private readonly deps: { cloud: CloudRepository; now: () => number }) {}
+  constructor(private readonly deps: { cloud: CloudRepository; history: HistoryRepository; now: () => number }) {}
 
   ranking(metric: LeaderboardMetric, period: LeaderboardPeriod): Promise<DataResult<LeaderboardEntry[]>> {
     return this.deps.cloud.leaderboard(metric, period, periodStart(period, localDateOf(this.deps.now())))
@@ -148,5 +149,24 @@ export class GetLeaderboard {
 
   friend(spotifyUserId: string, period: LeaderboardPeriod): Promise<DataResult<FriendStats>> {
     return this.deps.cloud.friendStats(spotifyUserId, period, periodStart(period, localDateOf(this.deps.now())))
+  }
+
+  /** Port of GetCompatibilityUseCase: my local top 10s for the period against the ones they shared. */
+  async compatibility(period: LeaderboardPeriod, friend: FriendStats): Promise<Compatibility | null> {
+    const now = this.deps.now()
+    const start = periodStart(period, localDateOf(now))
+    const end = periodEnd(period, start)
+    const artists = topArtistsAccumulator(TOP_ITEMS)
+    const tracks = topTracksAccumulator(TOP_ITEMS)
+    await this.deps.history.scan(startOfDay(start), end ? startOfDay(end) : now + 60_000, (play) => {
+      artists.add(play)
+      tracks.add(play)
+    })
+    return compatibility(
+      artists.result().map((r) => r.item.name),
+      tracks.result().map((r) => r.item.name),
+      friend.topArtists.map((item) => item.name),
+      friend.topTracks.map((item) => item.name),
+    )
   }
 }

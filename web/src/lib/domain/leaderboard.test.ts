@@ -125,7 +125,10 @@ describe('PublishListeningStats', () => {
 describe('GetLeaderboard', () => {
   it('asks for the current period of the local calendar', async () => {
     const cloud = new FakeCloudRepository()
-    await new GetLeaderboard({ cloud, now: () => NOW }).ranking('streak', 'month')
+    await new GetLeaderboard({ cloud, history: new InMemoryHistoryRepository(), now: () => NOW }).ranking(
+      'streak',
+      'month',
+    )
     expect(cloud.leaderboardRequests).toEqual([['streak', 'month', '2026-11-01']])
   })
 })
