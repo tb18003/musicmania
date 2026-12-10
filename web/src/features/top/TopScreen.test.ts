@@ -14,7 +14,14 @@ import type { TopState } from './TopViewModel.svelte'
 const NOW = Date.UTC(2026, 10, 25, 12)
 const context = () =>
   uiContextFor(new Preferences({ storage: undefined, languages: ['en'], prefersReducedMotion: () => true }))
-const callbacks = () => ({ onkind: vi.fn(), onrange: vi.fn(), onrefresh: vi.fn(), onimport: vi.fn() })
+const callbacks = () => ({
+  onkind: vi.fn(),
+  onrange: vi.fn(),
+  onrefresh: vi.fn(),
+  onimport: vi.fn(),
+  onview: vi.fn(),
+  onwallcount: vi.fn(),
+})
 
 const row = (rank: number, title: string, movement: TopState['rows'][number]['ranked']['movement']) => ({
   key: title,
@@ -36,6 +43,8 @@ const state = (overrides: Partial<TopState> = {}): TopState => ({
   ],
   fetchedAt: NOW - 2 * 3_600_000,
   error: null,
+  view: 'list',
+  wallCount: 20,
   ...overrides,
 })
 
@@ -70,5 +79,21 @@ describe('TopScreen', () => {
     expect(screen.queryByRole('button', { name: 'Refresh' })).toBeNull()
     await fireEvent.click(screen.getByRole('button', { name: 'Import my Spotify history' }))
     expect(handlers.onimport).toHaveBeenCalledOnce()
+  })
+
+  it('the cover wall replaces the list and changes how many covers it sizes', async () => {
+    const handlers = callbacks()
+    render(TopScreen, {
+      props: { state: state({ view: 'wall', wallCount: 10 }), now: NOW, ...handlers },
+      context: context(),
+    })
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0)
+    // Only 3 songs: #1 takes 3×3 and #2–#3 take 2×2; the rest of the mosaic stays empty.
+    expect(screen.getByRole('figure', { name: 'Mosaic of 3 covers' })).toBeTruthy()
+    expect(screen.getByText('Top songs · 4 weeks')).toBeTruthy()
+    await fireEvent.click(screen.getByLabelText('30 covers'))
+    expect(handlers.onwallcount).toHaveBeenCalledWith(30)
+    await fireEvent.click(screen.getByLabelText('List'))
+    expect(handlers.onview).toHaveBeenCalledWith('list')
   })
 })

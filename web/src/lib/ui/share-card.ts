@@ -134,16 +134,116 @@ export async function renderShareCard(
   })
 }
 
-/** With covers if the CDN allows it, otherwise the same card without them. */
-export async function createShareImage(
-  data: ShareCardData,
-  render: (data: ShareCardData, withImages: boolean) => Promise<Blob> = renderShareCard,
+/** Renders with covers if the CDN allows it (CORS), otherwise the same image without them. */
+export async function withImageFallback<T>(
+  data: T,
+  render: (data: T, withImages: boolean) => Promise<Blob>,
 ): Promise<Blob> {
   try {
     return await render(data, true)
   } catch {
     return render(data, false)
   }
+}
+
+/** The recap story card, with covers when possible. */
+export function createShareImage(
+  data: ShareCardData,
+  render: (data: ShareCardData, withImages: boolean) => Promise<Blob> = renderShareCard,
+): Promise<Blob> {
+  return withImageFallback(data, render)
+}
+
+/** Everything the cover wall shows, already translated. */
+export interface CoverWallData {
+  readonly brand: string
+  readonly caption: string
+  readonly columns: number
+  readonly rows: number
+  /** Square cells of the mosaic, in cells; `cover` is null for an empty cell. */
+  readonly cells: readonly {
+    column: number
+    row: number
+    span: number
+    cover: { title: string; imageUrl: string | null } | null
+  }[]
+}
+
+/** The cover wall, with covers when the CDN allows it. */
+export function createCoverWallImage(
+  data: CoverWallData,
+  render: (data: CoverWallData, withImages: boolean) => Promise<Blob> = renderCoverWall,
+): Promise<Blob> {
+  return withImageFallback(data, render)
+}
+
+const WALL_WIDTH = 1080
+const WALL_GAP = 8
+const WALL_FOOTER = 132
+
+/** Draws the mosaic of covers plus a branded footer and exports it as PNG. */
+export async function renderCoverWall(
+  data: CoverWallData,
+  withImages: boolean,
+  doc: Document = document,
+): Promise<Blob> {
+  await doc.fonts?.load(`700 48px ${DISPLAY}`).catch(() => undefined)
+  const cell = (WALL_WIDTH - WALL_GAP * (data.columns + 1)) / data.columns
+  const gridHeight = WALL_GAP + data.rows * (cell + WALL_GAP)
+  const canvas = doc.createElement('canvas')
+  canvas.width = WALL_WIDTH
+  canvas.height = gridHeight + WALL_FOOTER
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('Canvas is not available')
+
+  context.fillStyle = '#0b0b10'
+  context.fillRect(0, 0, canvas.width, canvas.height)
+
+  const images = withImages
+    ? await Promise.all(data.cells.map((c) => (c.cover?.imageUrl ? loadImage(c.cover.imageUrl) : null)))
+    : []
+  data.cells.forEach((placed, index) => {
+    const x = WALL_GAP + placed.column * (cell + WALL_GAP)
+    const y = WALL_GAP + placed.row * (cell + WALL_GAP)
+    const side = placed.span * cell + (placed.span - 1) * WALL_GAP
+    const image = images[index]
+    if (image) {
+      context.drawImage(image, x, y, side, side)
+      return
+    }
+    context.fillStyle = '#1a1a22'
+    context.fillRect(x, y, side, side)
+    if (placed.cover) {
+      // No cover (or the CDN refused CORS): the title stands in for it.
+      context.font = `600 ${Math.round(side / 9)}px ${BODY}`
+      context.fillStyle = '#a3a3b8'
+      context.textAlign = 'center'
+      context.fillText(fit(context, placed.cover.title, side - 16), x + side / 2, y + side / 2)
+      context.textAlign = 'start'
+    }
+  })
+
+  const baseline = gridHeight + WALL_FOOTER / 2 + 14
+  context.font = `700 48px ${DISPLAY}`
+  const brandWidth = context.measureText(data.brand).width
+  const gradient = context.createLinearGradient(32, 0, 32 + brandWidth, 0)
+  gradient.addColorStop(0, '#c8ff4d')
+  gradient.addColorStop(0.5, '#4de8ff')
+  gradient.addColorStop(1, '#8b7cff')
+  context.fillStyle = gradient
+  context.fillText(data.brand, 32, baseline)
+  context.font = `500 34px ${BODY}`
+  context.fillStyle = '#a3a3b8'
+  context.textAlign = 'end'
+  context.fillText(fit(context, data.caption, WALL_WIDTH - brandWidth - 112), WALL_WIDTH - 32, baseline)
+
+  return new Promise((resolve, reject) => {
+    try {
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Empty image'))), 'image/png')
+    } catch (error) {
+      reject(error)
+    }
+  })
 }
 
 export type ShareOutcome = 'shared' | 'downloaded' | 'cancelled'

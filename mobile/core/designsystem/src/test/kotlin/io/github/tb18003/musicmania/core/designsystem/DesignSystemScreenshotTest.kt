@@ -31,6 +31,7 @@ import io.github.tb18003.musicmania.core.designsystem.component.GeneratedArtwork
 import io.github.tb18003.musicmania.core.designsystem.component.GradientButton
 import io.github.tb18003.musicmania.core.designsystem.component.SegmentedSelector
 import io.github.tb18003.musicmania.core.designsystem.component.StatTile
+import io.github.tb18003.musicmania.core.designsystem.component.VinylRecord
 import io.github.tb18003.musicmania.core.designsystem.theme.MusicManiaTheme
 import org.junit.Rule
 import org.junit.Test
@@ -83,6 +84,10 @@ class DesignSystemScreenshotTest {
                 GeneratedArtwork("Velvet Static", Modifier.size(72.dp))
                 RingProgress(0.68f, Modifier.size(72.dp))
                 DeltaChip(0.25)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                VinylRecord(imageUrl = null, title = "Neon Harbor", spinning = true, modifier = Modifier.size(96.dp))
+                VinylRecord(imageUrl = null, title = "Velvet Static", spinning = false, modifier = Modifier.size(72.dp))
             }
             BarChart(List(12) { ((it * 37) % 11 + 2).toFloat() }, Modifier.fillMaxWidth().height(80.dp), highlightIndex = 7)
             HeatmapChart(List(7) { r -> List(24) { c -> ((r * 7 + c * 13) % 10).toLong() } }, Modifier.fillMaxWidth().height(90.dp))

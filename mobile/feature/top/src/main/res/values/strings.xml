@@ -15,4 +15,15 @@
     <string name="feature_top_create">Create</string>
     <string name="feature_top_playlist_created">Playlist created in your library</string>
     <string name="feature_top_open">Open</string>
+    <string name="feature_top_back">Back</string>
+    <string name="feature_top_wall_title">Cover wall</string>
+    <string name="feature_top_wall_share">Share</string>
+    <string name="feature_top_wall_kind_tracks">Top tracks</string>
+    <string name="feature_top_wall_kind_artists">Top artists</string>
+    <string name="feature_top_wall_kind_albums">Top albums</string>
+    <string name="feature_top_wall_hint">Bigger covers, more plays</string>
+    <plurals name="feature_top_wall_count">
+        <item quantity="one">%1$d cover</item>
+        <item quantity="other">%1$d covers</item>
+    </plurals>
 </resources>

@@ -42,6 +42,8 @@ import io.github.tb18003.musicmania.feature.recap.navigation.recapScreen
 import io.github.tb18003.musicmania.feature.settings.navigation.SettingsDestination
 import io.github.tb18003.musicmania.feature.settings.navigation.settingsScreen
 import io.github.tb18003.musicmania.feature.top.TopActions
+import io.github.tb18003.musicmania.feature.top.navigation.coverWallScreen
+import io.github.tb18003.musicmania.feature.top.navigation.navigateToCoverWall
 import io.github.tb18003.musicmania.feature.top.navigation.topScreen
 
 /**
@@ -70,6 +72,7 @@ fun MusicManiaNavHost(navController: NavHostController, snackbarHostState: Snack
         onAlbumClick = { album, range ->
             navController.navigateToAlbum(album.album.id, album.album.name, album.artistName, album.album.imageUrl, range)
         },
+        onOpenCoverWall = { range, tab -> navController.navigateToCoverWall(range, tab) },
     )
     val openImport: () -> Unit = { navController.navigate(ImportDestination) }
 
@@ -99,6 +102,7 @@ fun MusicManiaNavHost(navController: NavHostController, snackbarHostState: Snack
             ) {
                 homeScreen(homeActions, snackbarHostState)
                 topScreen(topActions, snackbarHostState)
+                coverWallScreen(onBack = navController::popBackStack)
                 historyScreen(
                     onPlayClick = { navController.navigateToTrack(it.trackId, it.trackName, it.artistName, it.imageUrl) },
                     onImport = openImport,

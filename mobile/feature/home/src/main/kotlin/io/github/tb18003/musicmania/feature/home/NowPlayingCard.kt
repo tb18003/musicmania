@@ -7,12 +7,6 @@
 package io.github.tb18003.musicmania.feature.home
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -45,14 +39,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.tb18003.musicmania.core.designsystem.component.Artwork
 import io.github.tb18003.musicmania.core.designsystem.component.EqualizerBars
+import io.github.tb18003.musicmania.core.designsystem.component.VinylRecord
 import io.github.tb18003.musicmania.core.designsystem.component.bouncyClickable
-import io.github.tb18003.musicmania.core.designsystem.theme.LocalReduceMotion
 import io.github.tb18003.musicmania.core.model.NowPlaying
 import io.github.tb18003.musicmania.core.ui.Formatters
 import io.github.tb18003.musicmania.core.ui.rememberArtworkColors
@@ -60,7 +52,7 @@ import io.github.tb18003.musicmania.core.ui.rememberArtworkColors
 /**
  * Live "now playing" card. The API is polled every ~10 s; in between, progress is
  * interpolated every frame so the bar moves smoothly. The card tints itself with
- * the artwork's palette and the artwork gently "breathes" while music plays.
+ * the artwork's palette and the artwork spins as a vinyl record while music plays.
  */
 @Composable
 internal fun NowPlayingCard(nowPlaying: NowPlaying, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -79,14 +71,6 @@ internal fun NowPlayingCard(nowPlaying: NowPlaying, onClick: () -> Unit, modifie
             }
         }
     }
-    val breathing = rememberInfiniteTransition(label = "breathe")
-    val reduce = LocalReduceMotion.current
-    val scale by breathing.animateFloat(
-        initialValue = 1f,
-        targetValue = if (reduce || !nowPlaying.isPlaying) 1f else BREATHE_SCALE,
-        animationSpec = infiniteRepeatable(tween(BREATHE_MS, easing = LinearEasing), RepeatMode.Reverse),
-        label = "scale",
-    )
 
     Box(
         modifier
@@ -102,15 +86,11 @@ internal fun NowPlayingCard(nowPlaying: NowPlaying, onClick: () -> Unit, modifie
                 transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.8f)) togetherWith fadeOut() },
                 label = "artwork",
             ) { current ->
-                Artwork(
+                VinylRecord(
                     imageUrl = current.album.imageUrl,
                     title = current.name,
-                    modifier = Modifier
-                        .size(72.dp)
-                        .graphicsLayer {
-                            scaleX = scale
-                            scaleY = scale
-                        },
+                    spinning = nowPlaying.isPlaying,
+                    modifier = Modifier.size(84.dp),
                 )
             }
             Spacer(Modifier.width(16.dp))
@@ -166,6 +146,4 @@ internal fun NowPlayingCard(nowPlaying: NowPlaying, onClick: () -> Unit, modifie
     }
 }
 
-private const val BREATHE_SCALE = 1.05f
-private const val BREATHE_MS = 1_600
 private const val MILLIS_PER_SECOND = 1_000L

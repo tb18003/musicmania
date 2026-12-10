@@ -6,10 +6,6 @@
 
 package io.github.tb18003.musicmania.feature.recap
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
-import android.graphics.Bitmap
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -54,7 +50,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.FileProvider
 import io.github.tb18003.musicmania.core.designsystem.chart.RadialClockChart
 import io.github.tb18003.musicmania.core.designsystem.component.AnimatedCounter
 import io.github.tb18003.musicmania.core.designsystem.component.Artwork
@@ -65,12 +60,9 @@ import io.github.tb18003.musicmania.core.designsystem.theme.MusicManiaTheme
 import io.github.tb18003.musicmania.core.designsystem.theme.StatNumberStyle
 import io.github.tb18003.musicmania.core.model.Recap
 import io.github.tb18003.musicmania.core.ui.Formatters
+import io.github.tb18003.musicmania.core.ui.shareImage
 import io.github.tb18003.musicmania.core.ui.titleRes
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.io.File
-import java.io.IOException
 
 internal enum class StoryPageType { INTRO, MINUTES, TOP_ARTIST, TOP_TRACKS, PERSONALITY, DISCOVERIES, SHARE }
 
@@ -235,7 +227,7 @@ private fun SharePage(recap: Recap, periodTitle: String) {
         ) { ShareCard(recap, periodTitle) }
         Spacer(Modifier.height(20.dp))
         Button(
-            onClick = { scope.launch { shareBitmap(context, layer.toImageBitmap().asAndroidBitmap()) } },
+            onClick = { scope.launch { shareImage(context, layer.toImageBitmap().asAndroidBitmap(), "musicmania_recap") } },
             colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
         ) {
             Icon(Icons.Rounded.Share, null)
@@ -285,36 +277,8 @@ private fun ShareCard(recap: Recap, periodTitle: String) {
     }
 }
 
-/**
- * Writes the PNG into the app cache (`cache/shared`, exposed read-only via FileProvider)
- * and opens the system share sheet. No storage permission is required.
- */
-private suspend fun shareBitmap(context: Context, bitmap: Bitmap) {
-    val uri = withContext(Dispatchers.IO) {
-        try {
-            val dir = File(context.cacheDir, "shared").apply { mkdirs() }
-            val file = File(dir, "musicmania_recap.png")
-            file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it) }
-            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-        } catch (_: IOException) {
-            null
-        }
-    } ?: return
-    val send = Intent(Intent.ACTION_SEND).apply {
-        type = "image/png"
-        putExtra(Intent.EXTRA_STREAM, uri)
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-    try {
-        context.startActivity(Intent.createChooser(send, null))
-    } catch (_: ActivityNotFoundException) {
-        // No app can handle the share intent.
-    }
-}
-
 private const val MINUTES_PER_DAY = 1_440
 private const val MS_PER_MINUTE = 60_000L
 private const val POP_START = 0.6f
 private const val POP_FADE_MS = 400
 private const val SHARE_TRACKS = 3
-private const val PNG_QUALITY = 100
