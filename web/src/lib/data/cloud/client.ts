@@ -77,6 +77,7 @@ export class MusicManiaCloudClient implements CloudRepository {
               avatarUrl: entry.avatarUrl?.startsWith('https://') ? entry.avatarUrl : null,
               value: entry.value ?? 0,
               isMe: entry.isMe === true,
+              longestStreak: entry.longestStreak ?? null,
             },
           ]
         : [],

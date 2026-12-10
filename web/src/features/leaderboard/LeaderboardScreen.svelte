@@ -4,7 +4,12 @@
   SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <script lang="ts">
-  import type { LeaderboardEntry, LeaderboardMetric, LeaderboardPeriod } from '$lib/model/leaderboard'
+  import {
+    isMetricAvailable,
+    type LeaderboardEntry,
+    type LeaderboardMetric,
+    type LeaderboardPeriod,
+  } from '$lib/model/leaderboard'
   import Artwork from '$lib/ui/components/Artwork.svelte'
   import Button from '$lib/ui/components/Button.svelte'
   import Card from '$lib/ui/components/Card.svelte'
@@ -33,12 +38,17 @@
   let copied = $state(false)
   const number = (value: number) => formatNumber(value, ui.locale)
 
-  const metrics = $derived<{ value: LeaderboardMetric; label: string }[]>([
-    { value: 'minutes', label: ui.t('ranking_metric_minutes') },
-    { value: 'streams', label: ui.t('ranking_metric_streams') },
-    { value: 'streak', label: ui.t('ranking_metric_streak') },
-    { value: 'unique_artists', label: ui.t('ranking_metric_artists') },
-  ])
+  // The streak tab only exists for all time.
+  const metrics = $derived<{ value: LeaderboardMetric; label: string }[]>(
+    (
+      [
+        { value: 'minutes', label: ui.t('ranking_metric_minutes') },
+        { value: 'streams', label: ui.t('ranking_metric_streams') },
+        { value: 'streak', label: ui.t('ranking_metric_streak') },
+        { value: 'unique_artists', label: ui.t('ranking_metric_artists') },
+      ] satisfies { value: LeaderboardMetric; label: string }[]
+    ).filter((metric) => isMetricAvailable(metric.value, view.period)),
+  )
   const periods = $derived<{ value: LeaderboardPeriod; label: string }[]>([
     { value: 'week', label: ui.t('ranking_period_week') },
     { value: 'month', label: ui.t('ranking_period_month') },
@@ -53,11 +63,18 @@
       case 'streams':
         return ui.tp('home_streams', entry.value, { count: number(entry.value) })
       case 'streak':
-        return `${number(entry.value)} ${ui.tp('home_days_unit', entry.value)}`
+        return days(entry.value)
       case 'unique_artists':
         return ui.tp('ranking_artists_value', entry.value, { count: number(entry.value) })
     }
   }
+
+  const days = (count: number) => `${number(count)} ${ui.tp('home_days_unit', count)}`
+  /** Under the current streak, the best one (when the server reports it). */
+  const best = (entry: LeaderboardEntry): string | null =>
+    view.metric === 'streak' && entry.longestStreak !== null
+      ? ui.t('ranking_best_streak', { value: days(entry.longestStreak) })
+      : null
 
   const entries = $derived(view.content.kind === 'ranking' ? view.content.entries : [])
   const selectedEntry = $derived(entries.find((entry) => entry.spotifyUserId === view.selected?.spotifyUserId) ?? null)
@@ -106,6 +123,7 @@
     <ol aria-busy={view.content.kind === 'loading'}>
       {#each entries as entry (entry.spotifyUserId)}
         {@const name = nameOf(entry)}
+        {@const bestStreak = best(entry)}
         <li class:me={entry.isMe}>
           <button
             type="button"
@@ -117,7 +135,10 @@
             <span class="rank" class:podium={entry.rank <= 3}>{entry.rank}</span>
             <Artwork imageUrl={entry.avatarUrl} title={entry.displayName ?? entry.spotifyUserId} size={44} round />
             <span class="name">{name}</span>
-            <span class="value">{value(entry)}</span>
+            <span class="value">
+              <span>{value(entry)}</span>
+              {#if bestStreak}<span class="best">{bestStreak}</span>{/if}
+            </span>
           </button>
         </li>
       {/each}
@@ -200,8 +221,14 @@
     white-space: nowrap;
   }
   .value {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
     font-variant-numeric: tabular-nums;
     color: var(--on-surface-variant);
     white-space: nowrap;
+  }
+  .best {
+    font-size: 0.8rem;
   }
 </style>

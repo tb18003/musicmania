@@ -249,6 +249,7 @@ components:
               avatarUrl: { type: string }
               value: { type: integer }
               isMe: { type: boolean }
+              longestStreak: { type: integer, minimum: 0, description: "Longest streak in the period (days)" }
     UserStats:
       allOf:
         - $ref: "#/components/schemas/PeriodStats"

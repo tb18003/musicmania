@@ -11,6 +11,7 @@ import io.github.tb18003.musicmania.core.model.LeaderboardPeriod
 import io.github.tb18003.musicmania.core.model.RankedItem
 import io.github.tb18003.musicmania.core.model.SharedPeriodStats
 import io.github.tb18003.musicmania.core.network.model.CloudAppVersionDto
+import io.github.tb18003.musicmania.core.network.model.CloudLeaderboardEntryDto
 import io.github.tb18003.musicmania.core.network.model.CloudReleaseNotesDto
 import io.github.tb18003.musicmania.core.network.model.CloudTopItemDto
 import io.github.tb18003.musicmania.core.network.model.CloudUserStatsDto
@@ -78,5 +79,11 @@ class CloudMappersTest {
 
         assertEquals(listOf(RankedItem("Lit", "https://i.scdn.co/image/lit"), RankedItem("None")), stats.topArtists)
         assertEquals(listOf(RankedItem("Bad")), stats.topTracks)
+    }
+
+    @Test
+    fun `leaderboard rows keep the best streak, and older servers leave it unknown`() {
+        assertEquals(21, CloudLeaderboardEntryDto(1, "ana", value = 12, longestStreak = 21).toModel().longestStreak)
+        assertEquals(null, CloudLeaderboardEntryDto(1, "ana", value = 12).toModel().longestStreak)
     }
 }

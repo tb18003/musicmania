@@ -134,25 +134,20 @@ class InMemoryHistoryRepository(private val zone: ZoneId = ZoneOffset.UTC) : His
         }
     }
 
-    override fun observeTrackStats(trackName: String, artistName: String) = events.map { all ->
-        stats(
-            all.filter {
-                it.trackName == trackName &&
-                    it.artistName == artistName
-            },
-        )
+    override fun observeTrackStats(trackName: String, artistName: String, range: DateRange?) = events.map { all ->
+        stats(all.filter { it.trackName == trackName && it.artistName == artistName && it.isIn(range) })
     }
 
-    override fun observeArtistStats(artistName: String) = events.map { all -> stats(all.filter { it.artistName == artistName }) }
-
-    override fun observeAlbumStats(albumName: String, artistName: String) = events.map { all ->
-        stats(
-            all.filter {
-                it.albumName == albumName &&
-                    it.artistName == artistName
-            },
-        )
+    override fun observeArtistStats(artistName: String, range: DateRange?) = events.map { all ->
+        stats(all.filter { it.artistName == artistName && it.isIn(range) })
     }
+
+    override fun observeAlbumStats(albumName: String, artistName: String, range: DateRange?) = events.map { all ->
+        stats(all.filter { it.albumName == albumName && it.artistName == artistName && it.isIn(range) })
+    }
+
+    private fun PlayEvent.isIn(range: DateRange?) =
+        range == null || (!playedAt.isBefore(range.start) && playedAt.isBefore(range.endExclusive))
 
     override fun observeHistoryStart(): Flow<Instant?> = events.map { list -> list.minOfOrNull { it.playedAt } }
 

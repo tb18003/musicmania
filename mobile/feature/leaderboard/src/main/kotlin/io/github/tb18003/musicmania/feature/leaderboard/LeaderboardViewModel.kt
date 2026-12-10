@@ -69,10 +69,9 @@ class LeaderboardViewModel @Inject constructor(
     private val publishStats: PublishListeningStatsUseCase,
 ) : ViewModel() {
     private val state = MutableStateFlow(
-        LeaderboardUiState(
-            metric = savedStateHandle[KEY_METRIC] ?: LeaderboardMetric.MINUTES,
-            period = savedStateHandle[KEY_PERIOD] ?: LeaderboardPeriod.WEEK,
-        ),
+        (savedStateHandle[KEY_PERIOD] ?: LeaderboardPeriod.WEEK).let { period ->
+            LeaderboardUiState(metric = metricFor(savedStateHandle[KEY_METRIC] ?: LeaderboardMetric.MINUTES, period), period = period)
+        },
     )
     val uiState: StateFlow<LeaderboardUiState> = state.asStateFlow()
 
@@ -91,9 +90,12 @@ class LeaderboardViewModel @Inject constructor(
         load()
     }
 
+    /** A metric that does not apply to the new period (the streak outside all time) falls back to minutes. */
     fun selectPeriod(period: LeaderboardPeriod) {
+        val metric = metricFor(state.value.metric, period)
         savedStateHandle[KEY_PERIOD] = period
-        state.update { it.copy(period = period, selected = null) }
+        savedStateHandle[KEY_METRIC] = metric
+        state.update { it.copy(period = period, metric = metric, selected = null) }
         load()
     }
 
@@ -165,5 +167,8 @@ class LeaderboardViewModel @Inject constructor(
     private companion object {
         const val KEY_METRIC = "metric"
         const val KEY_PERIOD = "period"
+
+        fun metricFor(metric: LeaderboardMetric, period: LeaderboardPeriod) =
+            if (metric.isAvailableFor(period)) metric else LeaderboardMetric.MINUTES
     }
 }

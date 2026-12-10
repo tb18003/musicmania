@@ -11,6 +11,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import io.github.tb18003.musicmania.core.designsystem.theme.ProvideEntranceOnce
+import io.github.tb18003.musicmania.core.model.TimeRange
 import io.github.tb18003.musicmania.core.ui.ProvideNavAnimatedScope
 import io.github.tb18003.musicmania.feature.detail.DetailKind
 import io.github.tb18003.musicmania.feature.detail.DetailRoute
@@ -27,16 +28,18 @@ data class DetailDestination(
     val name: String,
     val artist: String = "",
     val imageUrl: String? = null,
+    /** [TimeRange] name the stats are limited to; null means lifetime. */
+    val range: String? = null,
 )
 
-fun NavController.navigateToTrack(id: String?, name: String, artist: String, imageUrl: String?) =
-    navigate(DetailDestination(DetailKind.TRACK.key, id, name, artist, imageUrl))
+fun NavController.navigateToTrack(id: String?, name: String, artist: String, imageUrl: String?, range: TimeRange? = null) =
+    navigate(DetailDestination(DetailKind.TRACK.key, id, name, artist, imageUrl, range?.name))
 
-fun NavController.navigateToArtist(id: String?, name: String, imageUrl: String?) =
-    navigate(DetailDestination(DetailKind.ARTIST.key, id, name, "", imageUrl))
+fun NavController.navigateToArtist(id: String?, name: String, imageUrl: String?, range: TimeRange? = null) =
+    navigate(DetailDestination(DetailKind.ARTIST.key, id, name, "", imageUrl, range?.name))
 
-fun NavController.navigateToAlbum(id: String?, name: String, artist: String, imageUrl: String?) =
-    navigate(DetailDestination(DetailKind.ALBUM.key, id, name, artist, imageUrl))
+fun NavController.navigateToAlbum(id: String?, name: String, artist: String, imageUrl: String?, range: TimeRange? = null) =
+    navigate(DetailDestination(DetailKind.ALBUM.key, id, name, artist, imageUrl, range?.name))
 
 fun NavGraphBuilder.detailScreen(onBack: () -> Unit) {
     composable<DetailDestination> { entry ->

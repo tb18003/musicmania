@@ -24,12 +24,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -55,6 +57,7 @@ import io.github.tb18003.musicmania.core.designsystem.component.Artwork
 import io.github.tb18003.musicmania.core.designsystem.component.StatTile
 import io.github.tb18003.musicmania.core.designsystem.component.staggeredEntrance
 import io.github.tb18003.musicmania.core.model.ItemStats
+import io.github.tb18003.musicmania.core.model.TimeRange
 import io.github.tb18003.musicmania.core.ui.Formatters
 import io.github.tb18003.musicmania.core.ui.SharedKeys
 import io.github.tb18003.musicmania.core.ui.rememberArtworkColors
@@ -83,7 +86,7 @@ fun DetailScreen(state: DetailUiState, onBack: () -> Unit, modifier: Modifier = 
         )
         LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 32.dp)) {
             item { Header(state, listState.firstVisibleItemScrollOffset) }
-            item { StatsGrid(state.stats) }
+            item { StatsGrid(state.stats, state.range) }
             state.stats?.monthly?.takeIf { it.size > 1 }?.let { monthly ->
                 item {
                     Column(Modifier.padding(20.dp).staggeredEntrance(2)) {
@@ -163,11 +166,12 @@ private fun Header(state: DetailUiState, scrollOffset: Int) {
 }
 
 @Composable
-private fun StatsGrid(stats: ItemStats?) {
+private fun StatsGrid(stats: ItemStats?, range: TimeRange) {
     Column(
         Modifier.padding(horizontal = 20.dp).padding(top = 24.dp).staggeredEntrance(1),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        range.periodLabel()?.let { PeriodLabel(stringResource(it)) }
         if (stats == null || stats.streams == 0) {
             Surface(
                 shape = MaterialTheme.shapes.large,
@@ -175,7 +179,15 @@ private fun StatsGrid(stats: ItemStats?) {
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    stringResource(R.string.feature_detail_no_plays),
+                    stringResource(
+                        if (range ==
+                            TimeRange.LIFETIME
+                        ) {
+                            R.string.feature_detail_no_plays
+                        } else {
+                            R.string.feature_detail_no_plays_period
+                        },
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(20.dp),
@@ -210,6 +222,30 @@ private fun StatsGrid(stats: ItemStats?) {
             }
         }
     }
+}
+
+/** Says which period the stats cover, so a ranking's window is not mistaken for all time. */
+@Composable
+private fun PeriodLabel(text: String) {
+    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                Icons.Rounded.DateRange,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
+        }
+    }
+}
+
+private fun TimeRange.periodLabel(): Int? = when (this) {
+    TimeRange.FOUR_WEEKS -> R.string.feature_detail_period_four_weeks
+    TimeRange.SIX_MONTHS -> R.string.feature_detail_period_six_months
+    TimeRange.ONE_YEAR -> R.string.feature_detail_period_one_year
+    TimeRange.LIFETIME -> null
 }
 
 @Composable

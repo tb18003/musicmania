@@ -46,6 +46,10 @@
       : null,
   )
   const kindLabel = (kind: DetailKind) => ui.t(`detail_kind_${kind}` as MessageKey)
+  // Says which period the numbers cover, so a ranking's window is not mistaken for all time.
+  const period = $derived(
+    target?.range && target.range !== 'LIFETIME' ? ui.t(`detail_period_${target.range}` as MessageKey) : null,
+  )
 </script>
 
 <main>
@@ -66,8 +70,10 @@
       {/if}
     </div>
 
+    {#if period}<p class="period">{period}</p>{/if}
+
     {#if stats && stats.streams === 0}
-      <p class="muted center">{ui.t('detail_no_plays')}</p>
+      <p class="muted center">{ui.t(period ? 'detail_no_plays_period' : 'detail_no_plays')}</p>
     {:else if stats}
       <div class="grid">
         <StatTile label={ui.t('detail_streams')} value={formatNumber(stats.streams, ui.locale)} />
@@ -118,6 +124,15 @@
   }
   .center {
     text-align: center;
+  }
+  .period {
+    align-self: center;
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    border-radius: 999px;
+    background: var(--surface-high);
+    font-size: 0.85rem;
+    font-weight: 600;
   }
   .genres {
     list-style: none;

@@ -34,6 +34,24 @@ describe('DetailViewModel', () => {
     expect(vm.state.genres).toEqual([])
     expect(remote.artistCalls).toEqual(['ce1'])
   })
+
+  it('opened from a Top range, the numbers only count the plays of that period', async () => {
+    const history = new InMemoryHistoryRepository()
+    const recent = new Date(2026, 10, 20).getTime()
+    const old = new Date(2026, 6, 1).getTime()
+    await history.addPlays([
+      play({ trackName: 'Low Tide', artistName: 'Coral Echo', msPlayed: 200_000, playedAt: recent }),
+      play({ trackName: 'Low Tide', artistName: 'Coral Echo', msPlayed: 200_000, playedAt: old }),
+    ])
+    const vm = new DetailViewModel(new GetItemDetail({ history, remote: new FakeSpotifyRemote(), now: () => NOW }))
+    const target = { kind: 'track' as const, name: 'Low Tide', artist: 'Coral Echo', id: null, imageUrl: null }
+
+    await vm.open({ ...target, range: 'FOUR_WEEKS' })
+    expect(vm.state.stats).toMatchObject({ streams: 1, firstPlayed: recent })
+
+    await vm.open(target)
+    expect(vm.state.stats).toMatchObject({ streams: 2, firstPlayed: old })
+  })
 })
 
 const context = () =>
@@ -67,6 +85,19 @@ describe('DetailScreen', () => {
     const link = screen.getByRole('link', { name: 'Open in Spotify' }) as HTMLAnchorElement
     expect(link.href).toBe('https://open.spotify.com/track/lowtide1')
     expect(link.rel).toBe('noopener noreferrer')
+  })
+
+  it('says which period the numbers cover when opened from a Top range', () => {
+    const target = { kind: 'track' as const, name: 'Low Tide', artist: 'Coral Echo', id: null, imageUrl: null }
+    const { unmount } = render(DetailScreen, {
+      props: { state: state({ target: { ...target, range: 'SIX_MONTHS' } }), onback: vi.fn() },
+      context: context(),
+    })
+    expect(screen.getByText('Last 6 months')).toBeTruthy()
+    unmount()
+
+    render(DetailScreen, { props: { state: state({ target }), onback: vi.fn() }, context: context() })
+    expect(screen.queryByText('Last 6 months')).toBeNull()
   })
 
   it('an item never streamed says so; genres show for artists', () => {

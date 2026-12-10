@@ -23,6 +23,16 @@ describe('detail links', () => {
     expect(detailTarget(paramsOf(href))).toEqual(target)
   })
 
+  it('carry the range selected in Top, never lifetime or an unknown value', () => {
+    const target = { kind: 'artist' as const, name: 'Coral Echo', artist: '', id: null, imageUrl: null }
+    expect(detailTarget(paramsOf(detailHref({ ...target, range: 'FOUR_WEEKS' })))).toEqual({
+      ...target,
+      range: 'FOUR_WEEKS',
+    })
+    expect(paramsOf(detailHref({ ...target, range: 'LIFETIME' })).range).toBeUndefined()
+    expect(detailTarget({ kind: 'artist', name: 'Coral Echo', range: 'FOREVER' })).toEqual(target)
+  })
+
   it('rejects edited or malicious links', () => {
     expect(detailTarget({ kind: 'playlist', name: 'x' })).toBeNull()
     expect(detailTarget({ kind: 'track', name: 'x' })).toBeNull() // a track needs its artist

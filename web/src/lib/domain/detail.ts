@@ -7,6 +7,7 @@
 import type { ArtistInfo, DetailTarget, ItemStats } from '$lib/model/detail'
 import type { PlayEvent } from '$lib/model/music'
 import type { DataResult } from '$lib/model/result'
+import { windowFor } from './insights'
 import type { HistoryRepository, SpotifyRemote } from './repositories'
 import { STREAM_MS, type Accumulator } from './stats'
 
@@ -84,9 +85,11 @@ export class GetItemDetail {
 
   constructor(private readonly deps: { history: HistoryRepository; remote: SpotifyRemote; now: () => number }) {}
 
+  /** Only the plays inside the target's period (the range selected in Top), lifetime by default. */
   async stats(target: DetailTarget): Promise<ItemStats> {
     const accumulator = new ItemStatsAccumulator(matcher(target))
-    await this.deps.history.scan(0, this.deps.now() + 60_000, (play) => accumulator.add(play))
+    const { start, end } = windowFor(target.range ?? 'LIFETIME', this.deps.now())
+    await this.deps.history.scan(start, end, (play) => accumulator.add(play))
     return accumulator.result()
   }
 

@@ -82,6 +82,36 @@ class MusicManiaDatabaseTest {
     }
 
     @Test
+    fun itemStatsOnlyCountPlaysInsideTheWindow() = runTest {
+        val dao = db.playEventDao()
+        dao.insertAll(
+            listOf(
+                play("A", "X", base - 40 * dayMs),
+                play("A", "X", base),
+                play("A", "X", base + 1_000),
+                play(
+                    "B",
+                    "X",
+                    base + 2_000,
+                ),
+            ),
+        )
+        val from = base - dayMs
+        val to = base + dayMs
+
+        val track = dao.observeTrackTotals("A", "X", from, to).first()
+        val artist = dao.observeArtistTotals("X", from, to).first()
+        val lifetime = dao.observeTrackTotals("A", "X", 0, Long.MAX_VALUE).first()
+
+        assertEquals(2, track.streams)
+        assertEquals(base, track.firstPlayed)
+        assertEquals(2, dao.observeTrackMonthly("A", "X", from, to).first().sumOf { it.streams })
+        assertEquals(3, artist.streams)
+        assertEquals(3, lifetime.streams)
+        assertEquals(1, dao.observeAlbumMonthly("Album of X", "X", from, to).first().size)
+    }
+
+    @Test
     fun topTracksAreOrderedByStreamsAndUseCatalogArtwork() = runTest {
         val dao = db.playEventDao()
         db.catalogDao().upsertTracks(

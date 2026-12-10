@@ -89,10 +89,11 @@ import io.github.tb18003.musicmania.core.ui.labelRes
 import io.github.tb18003.musicmania.core.ui.messageRes
 import io.github.tb18003.musicmania.core.ui.sharedElementOrSelf
 
+/** Item clicks carry the selected range so the detail shows the plays of that period. */
 data class TopActions(
-    val onTrackClick: (Track) -> Unit = {},
-    val onArtistClick: (Artist) -> Unit = {},
-    val onAlbumClick: (TopAlbum) -> Unit = {},
+    val onTrackClick: (Track, TimeRange) -> Unit = { _, _ -> },
+    val onArtistClick: (Artist, TimeRange) -> Unit = { _, _ -> },
+    val onAlbumClick: (TopAlbum, TimeRange) -> Unit = { _, _ -> },
 )
 
 @Composable
@@ -182,7 +183,7 @@ fun TopScreen(
                 label = "topContent",
                 modifier = Modifier.weight(1f),
             ) { target ->
-                TopContentList(target.content, actions)
+                TopContentList(target.content, target.range, actions)
             }
         }
         AnimatedVisibility(
@@ -203,7 +204,7 @@ fun TopScreen(
 }
 
 @Composable
-private fun TopContentList(content: TopContent, actions: TopActions) {
+private fun TopContentList(content: TopContent, range: TimeRange, actions: TopActions) {
     val listState = rememberLazyListState()
     when {
         content is TopContent.Loading -> LazyColumn(Modifier.fillMaxSize()) { items(SKELETONS) { MediaRowSkeleton() } }
@@ -229,18 +230,20 @@ private fun TopContentList(content: TopContent, actions: TopActions) {
                         hero,
                         false,
                     ) {
-                        actions.onTrackClick(track)
+                        actions.onTrackClick(track, range)
                     }
                 }
                 is TopContent.Artists -> rankedItems(content.items, listState) { ranked, hero ->
                     val artist = ranked.item
                     val subtitle = artist.genres.take(2).joinToString(" · ").ifEmpty { ranked.streams?.let { "$it ▶" } ?: "" }
-                    RankedEntry(ranked, artist.name, subtitle, artist.imageUrl, "artist", "", hero, true) { actions.onArtistClick(artist) }
+                    RankedEntry(ranked, artist.name, subtitle, artist.imageUrl, "artist", "", hero, true) {
+                        actions.onArtistClick(artist, range)
+                    }
                 }
                 is TopContent.Albums -> rankedItems(content.items, listState) { ranked, hero ->
                     val album = ranked.item
                     RankedEntry(ranked, album.album.name, album.artistName, album.album.imageUrl, "album", album.artistName, hero, false) {
-                        actions.onAlbumClick(album)
+                        actions.onAlbumClick(album, range)
                     }
                 }
                 is TopContent.Genres -> itemsIndexed(content.items, key = { _, g -> g.name }) { index, genre -> GenreRow(index, genre) }

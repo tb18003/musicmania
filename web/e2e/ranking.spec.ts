@@ -41,6 +41,15 @@ test('joining the ranking uploads aggregates only, then shows friends; it can be
   for (const period of upload.periods) expect(Object.keys(period).every((key) => allowed.includes(key))).toBe(true)
   expect(JSON.stringify(upload)).not.toContain('playedAt')
 
+  // The streak is only ranked over all time, and each row also shows the best streak.
+  await expect(page.getByRole('radio', { name: 'Streak' })).toHaveCount(0)
+  await page.getByText('All time', { exact: true }).click()
+  await page.getByText('Streak', { exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Details of Ana' })).toContainText('Best: 41 days')
+  await page.getByText('Week', { exact: true }).click()
+  await expect(page.getByRole('radio', { name: 'Streak' })).toHaveCount(0)
+  await expect(page.getByRole('radio', { name: 'Minutes' })).toBeChecked()
+
   await page.getByRole('button', { name: 'Details of Ana' }).click()
   const dialog = page.getByRole('dialog', { name: 'Ana' })
   await expect(dialog).toBeVisible()

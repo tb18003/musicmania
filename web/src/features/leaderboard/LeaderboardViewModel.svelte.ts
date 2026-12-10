@@ -6,7 +6,13 @@
 
 import type { GetLeaderboard, PublishListeningStats } from '$lib/domain/leaderboard'
 import type { CloudRepository } from '$lib/domain/repositories'
-import type { FriendStats, LeaderboardEntry, LeaderboardMetric, LeaderboardPeriod } from '$lib/model/leaderboard'
+import {
+  isMetricAvailable,
+  type FriendStats,
+  type LeaderboardEntry,
+  type LeaderboardMetric,
+  type LeaderboardPeriod,
+} from '$lib/model/leaderboard'
 import type { AppError } from '$lib/model/result'
 
 export type LeaderboardContent =
@@ -65,8 +71,10 @@ export class LeaderboardViewModel {
     return this.load()
   }
 
+  /** A metric that does not apply to the new period (the streak outside all time) falls back to minutes. */
   selectPeriod(period: LeaderboardPeriod) {
     this.state.period = period
+    if (!isMetricAvailable(this.state.metric, period)) this.state.metric = 'minutes'
     this.state.selected = null
     return this.load()
   }

@@ -125,7 +125,7 @@ It prints the service URL and the values for step 8.
 | Allow the web app (browser calls) | `gcloud run services update musicmania-api --region=europe-southwest1 --update-env-vars=CORS_ORIGINS=https://<owner>.github.io` (comma-separated origins; unset = no browser access). See [web-deploy.md](web-deploy.md) |
 | Rotate the DB password | `alter role ...` in Supabase, then `printf '%s' 'new' \| gcloud secrets versions add musicmania-db-password --data-file=-` and redeploy |
 | Revoke a user | `update musicmania.allowlist set enabled = false where email = '...';` |
-| New migration | `npx --yes supabase@3.1.0 db push --remote` from `database/` |
+| New migration | `database/scripts/push-migrations.sh` (dry run first, then asks), or `npx --yes supabase@3.1.0 db push --remote` from `database/` |
 
 **Costs:** Cloud Run scales to zero and `max-instances=1` caps it; a handful of users stays within
 the free tier. The free Supabase project pauses after 7 days without activity; the hourly sync

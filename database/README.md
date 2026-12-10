@@ -72,9 +72,14 @@ One-time setup:
 Apply pending migrations (explicit, never automatic):
 
 ```bash
-cd database
-supabase db push --remote          # asks for confirmation; add --yes only in a protected CI job
+database/scripts/push-migrations.sh [project-ref]   # lists, dry-runs, then pushes; asks before applying
 ```
+
+The script runs the pinned CLI (`npx supabase@3.1.0`): it links the folder the first time (the
+project ref is only needed then), shows the hosted migration history and a dry run, and then
+`supabase db push --remote`, which asks for confirmation. Passwords are only typed into the CLI's
+prompts. The manual equivalent is `supabase db push --remote` from `database/` (add `--yes` only in
+a protected CI job).
 
 Then set the API role's password once, in the SQL editor (keep it in Secret Manager for the API):
 

@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = extensions, public;
 
-select plan(28);
+select plan(29);
 
 -- ---------------------------------------------------------------- structure
 select has_schema('musicmania');
@@ -109,6 +109,12 @@ select is(
     (select unique_artists_rank from musicmania.leaderboard where spotify_user_id = 't_three'),
     1::bigint,
     'each metric has its own ranking'
+);
+select results_eq(
+    $$select spotify_user_id, streak_rank, longest_streak from musicmania.leaderboard
+      where period_kind = 'week' and period_start = '2026-11-23' order by streak_rank$$,
+    $$values ('t_three', 1::bigint, 7), ('t_one', 2::bigint, 9), ('t_two', 3::bigint, 4)$$,
+    'the streak ranking orders by the current streak and carries the longest one'
 );
 
 -- ---------------------------------------------------------------- API role at runtime

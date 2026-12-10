@@ -109,15 +109,47 @@ class LeaderboardViewModelTest {
         val handle = SavedStateHandle()
         val viewModel = viewModel(handle)
 
-        viewModel.selectMetric(LeaderboardMetric.STREAK)
+        viewModel.selectMetric(LeaderboardMetric.STREAMS)
         viewModel.selectPeriod(LeaderboardPeriod.YEAR)
 
         val (metric, period, _) = cloud.leaderboardRequests.last()
-        assertEquals(LeaderboardMetric.STREAK, metric)
+        assertEquals(LeaderboardMetric.STREAMS, metric)
         assertEquals(LeaderboardPeriod.YEAR, period)
         val restored = viewModel(handle).uiState.value
-        assertEquals(LeaderboardMetric.STREAK, restored.metric)
+        assertEquals(LeaderboardMetric.STREAMS, restored.metric)
         assertEquals(LeaderboardPeriod.YEAR, restored.period)
+    }
+
+    @Test
+    fun `the streak is only ranked over all time, other periods fall back to minutes`() = runTest {
+        cloud.profile = cloud.profile.copy(sharingEnabled = true)
+        cloud.entries = entries
+        val handle = SavedStateHandle()
+        val viewModel = viewModel(handle)
+
+        viewModel.selectPeriod(LeaderboardPeriod.ALL_TIME)
+        viewModel.selectMetric(LeaderboardMetric.STREAK)
+        assertEquals(LeaderboardMetric.STREAK to LeaderboardPeriod.ALL_TIME, cloud.leaderboardRequests.last().let { it.first to it.second })
+
+        viewModel.selectPeriod(LeaderboardPeriod.WEEK)
+
+        assertEquals(LeaderboardMetric.MINUTES, viewModel.uiState.value.metric)
+        assertEquals(LeaderboardMetric.MINUTES to LeaderboardPeriod.WEEK, cloud.leaderboardRequests.last().let { it.first to it.second })
+        assertEquals(LeaderboardMetric.MINUTES, viewModel(handle).uiState.value.metric)
+    }
+
+    @Test
+    fun `a saved streak selection outside all time is not restored`() = runTest {
+        val handle = SavedStateHandle(mapOf("metric" to LeaderboardMetric.STREAK, "period" to LeaderboardPeriod.MONTH))
+        assertEquals(LeaderboardMetric.MINUTES, viewModel(handle).uiState.value.metric)
+    }
+
+    @Test
+    fun `streak tabs are only offered for all time`() {
+        assertEquals(LeaderboardMetric.entries, LeaderboardMetric.availableFor(LeaderboardPeriod.ALL_TIME))
+        LeaderboardPeriod.entries.filter { it != LeaderboardPeriod.ALL_TIME }.forEach { period ->
+            assertEquals(false, LeaderboardMetric.STREAK in LeaderboardMetric.availableFor(period), "$period")
+        }
     }
 
     @Test

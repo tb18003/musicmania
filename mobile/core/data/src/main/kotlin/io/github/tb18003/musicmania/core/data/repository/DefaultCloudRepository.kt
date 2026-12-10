@@ -110,7 +110,7 @@ internal val LeaderboardPeriod.apiValue: String
 
 internal fun CloudMeDto.toModel() = CloudProfile(spotifyUserId, displayName, sharingEnabled)
 
-internal fun CloudLeaderboardEntryDto.toModel() = LeaderboardEntry(rank, spotifyUserId, displayName, avatarUrl, value, isMe)
+internal fun CloudLeaderboardEntryDto.toModel() = LeaderboardEntry(rank, spotifyUserId, displayName, avatarUrl, value, isMe, longestStreak)
 
 internal fun CloudUserStatsDto.toModel() = FriendStats(
     spotifyUserId = spotifyUserId,

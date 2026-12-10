@@ -9,4 +9,8 @@
     <string name="feature_detail_genres">Géneros</string>
     <string name="feature_detail_no_plays">Aún no hay reproducciones. Aparecerán tras la próxima sincronización o al importar tu historial.</string>
     <string name="feature_detail_open_spotify">Abrir Spotify</string>
+    <string name="feature_detail_period_four_weeks">Últimas 4 semanas</string>
+    <string name="feature_detail_period_six_months">Últimos 6 meses</string>
+    <string name="feature_detail_period_one_year">Último año</string>
+    <string name="feature_detail_no_plays_period">No hay reproducciones en este periodo.</string>
 </resources>

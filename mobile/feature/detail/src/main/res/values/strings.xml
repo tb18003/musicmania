@@ -9,4 +9,8 @@
     <string name="feature_detail_genres">Genres</string>
     <string name="feature_detail_no_plays">No plays recorded yet. Your plays appear here after the next sync or once you import your history.</string>
     <string name="feature_detail_open_spotify">Open Spotify</string>
+    <string name="feature_detail_period_four_weeks">Last 4 weeks</string>
+    <string name="feature_detail_period_six_months">Last 6 months</string>
+    <string name="feature_detail_period_one_year">Last year</string>
+    <string name="feature_detail_no_plays_period">No plays in this period.</string>
 </resources>

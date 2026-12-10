@@ -380,6 +380,8 @@ export interface components {
                 avatarUrl?: string;
                 value?: number;
                 isMe?: boolean;
+                /** @description Longest streak in the period (days) */
+                longestStreak?: number;
             }[];
         };
         UserStats: components["schemas"]["PeriodStats"] & {

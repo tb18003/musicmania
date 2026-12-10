@@ -101,19 +101,19 @@ internal class DefaultHistoryRepository @Inject constructor(
 
     override fun observeNewArtists(range: DateRange): Flow<Int> = range.query(dao::observeNewArtists)
 
-    override fun observeTrackStats(trackName: String, artistName: String): Flow<ItemStats> = combine(
-        dao.observeTrackTotals(trackName, artistName),
-        dao.observeTrackMonthly(trackName, artistName),
+    override fun observeTrackStats(trackName: String, artistName: String, range: DateRange?): Flow<ItemStats> = combine(
+        dao.observeTrackTotals(trackName, artistName, range.from, range.to),
+        dao.observeTrackMonthly(trackName, artistName, range.from, range.to),
     ) { totals, monthly -> totals.toStats(monthly) }
 
-    override fun observeArtistStats(artistName: String): Flow<ItemStats> = combine(
-        dao.observeArtistTotals(artistName),
-        dao.observeArtistMonthly(artistName),
+    override fun observeArtistStats(artistName: String, range: DateRange?): Flow<ItemStats> = combine(
+        dao.observeArtistTotals(artistName, range.from, range.to),
+        dao.observeArtistMonthly(artistName, range.from, range.to),
     ) { totals, monthly -> totals.toStats(monthly) }
 
-    override fun observeAlbumStats(albumName: String, artistName: String): Flow<ItemStats> = combine(
-        dao.observeAlbumTotals(albumName, artistName),
-        dao.observeAlbumMonthly(albumName, artistName),
+    override fun observeAlbumStats(albumName: String, artistName: String, range: DateRange?): Flow<ItemStats> = combine(
+        dao.observeAlbumTotals(albumName, artistName, range.from, range.to),
+        dao.observeAlbumMonthly(albumName, artistName, range.from, range.to),
     ) { totals, monthly -> totals.toStats(monthly) }
 
     override fun observeHistoryStart(): Flow<Instant?> = dao.observeEarliest().map { it?.let(Instant::ofEpochMilli) }
@@ -163,6 +163,10 @@ internal class DefaultHistoryRepository @Inject constructor(
     private val DateRange.endMs get() = endExclusive.toEpochMilli()
 
     private fun <T> DateRange.query(block: (Long, Long) -> Flow<T>): Flow<T> = block(startMs, endMs)
+
+    /** Bounds of an optional window: no window means the whole history. */
+    private val DateRange?.from get() = this?.startMs ?: 0L
+    private val DateRange?.to get() = this?.endMs ?: Long.MAX_VALUE
 
     private companion object {
         const val PAGE_SIZE = 50

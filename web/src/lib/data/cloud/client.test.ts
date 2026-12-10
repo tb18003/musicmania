@@ -87,6 +87,7 @@ describe('MusicManiaCloudClient', () => {
             avatarUrl: 'https://i.scdn.co/a',
             value: 900,
             isMe: false,
+            longestStreak: 21,
           },
           { rank: 2, spotifyUserId: 'me', avatarUrl: 'http://insecure/b', value: 400, isMe: true },
           { rank: 3 },
@@ -104,8 +105,18 @@ describe('MusicManiaCloudClient', () => {
           avatarUrl: 'https://i.scdn.co/a',
           value: 900,
           isMe: false,
+          longestStreak: 21,
         },
-        { rank: 2, spotifyUserId: 'me', displayName: null, avatarUrl: null, value: 400, isMe: true },
+        // Older servers do not send the best streak.
+        {
+          rank: 2,
+          spotifyUserId: 'me',
+          displayName: null,
+          avatarUrl: null,
+          value: 400,
+          isMe: true,
+          longestStreak: null,
+        },
       ]),
     )
   })

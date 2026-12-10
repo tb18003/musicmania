@@ -30,4 +30,5 @@
     <string name="feature_leaderboard_not_allowlisted_title">You are not on the list yet</string>
     <string name="feature_leaderboard_not_allowlisted_message">This ranking is private. Send your Spotify ID to the administrator so they can add you.</string>
     <string name="feature_leaderboard_copy_id">Copy Spotify ID</string>
+    <string name="feature_leaderboard_best_streak">Best: %1$s</string>
 </resources>

@@ -11,7 +11,20 @@ import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 
 /** What the friends leaderboard ranks by. */
-enum class LeaderboardMetric { MINUTES, STREAMS, STREAK, UNIQUE_ARTISTS }
+enum class LeaderboardMetric {
+    MINUTES,
+    STREAMS,
+    STREAK,
+    UNIQUE_ARTISTS,
+    ;
+
+    /** A streak runs across period boundaries, so it is only ranked over all time. */
+    fun isAvailableFor(period: LeaderboardPeriod): Boolean = this != STREAK || period == LeaderboardPeriod.ALL_TIME
+
+    companion object {
+        fun availableFor(period: LeaderboardPeriod): List<LeaderboardMetric> = entries.filter { it.isAvailableFor(period) }
+    }
+}
 
 /** Calendar periods: everyone is ranked on exactly the same window (local calendar). */
 enum class LeaderboardPeriod {
@@ -49,6 +62,8 @@ data class LeaderboardEntry(
     val avatarUrl: String?,
     val value: Long,
     val isMe: Boolean,
+    /** Best streak ever (days); null when the server does not report it. */
+    val longestStreak: Int? = null,
 )
 
 /** My profile on the cloud API. */

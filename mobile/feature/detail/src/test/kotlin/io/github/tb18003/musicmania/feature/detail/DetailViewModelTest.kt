@@ -11,6 +11,7 @@ import app.cash.turbine.test
 import io.github.tb18003.musicmania.core.domain.usecase.ObserveAlbumDetailUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.ObserveArtistDetailUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.ObserveTrackDetailUseCase
+import io.github.tb18003.musicmania.core.model.TimeRange
 import io.github.tb18003.musicmania.core.testing.MainDispatcherRule
 import io.github.tb18003.musicmania.core.testing.TestData
 import io.github.tb18003.musicmania.core.testing.repository.FakeCatalogRepository
@@ -18,6 +19,7 @@ import io.github.tb18003.musicmania.core.testing.repository.InMemoryHistoryRepos
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
+import java.time.Duration
 import kotlin.test.assertEquals
 
 class DetailViewModelTest {
@@ -29,9 +31,9 @@ class DetailViewModelTest {
 
     private fun viewModel(vararg args: Pair<String, Any?>) = DetailViewModel(
         SavedStateHandle(mapOf(*args)),
-        ObserveTrackDetailUseCase(catalog, history),
-        ObserveArtistDetailUseCase(catalog, history),
-        ObserveAlbumDetailUseCase(catalog, history),
+        ObserveTrackDetailUseCase(catalog, history, TestData.fixedClock),
+        ObserveArtistDetailUseCase(catalog, history, TestData.fixedClock),
+        ObserveAlbumDetailUseCase(catalog, history, TestData.fixedClock),
     )
 
     @Test
@@ -58,6 +60,34 @@ class DetailViewModelTest {
             assertEquals(2, state.stats?.streams)
             assertEquals("Band", state.subtitle)
             assertEquals(null, state.spotifyUri)
+        }
+    }
+
+    @Test
+    fun `opened from a ranking range, stats only count the plays of that period`() = runTest {
+        val old = TestData.NOW.minus(Duration.ofDays(60))
+        history.setEvents(
+            List(3) { TestData.play(track = "Song", artist = "Band") } +
+                List(5) { TestData.play(track = "Song", artist = "Band", playedAt = old) },
+        )
+
+        viewModel("kind" to "track", "name" to "Song", "artist" to "Band", "range" to TimeRange.FOUR_WEEKS.name).uiState.test {
+            val state = expectMostRecentItem()
+            assertEquals(TimeRange.FOUR_WEEKS, state.range)
+            assertEquals(3, state.stats?.streams)
+            assertEquals(TestData.NOW, state.stats?.firstPlayed)
+        }
+    }
+
+    @Test
+    fun `without a range, stats cover the whole history`() = runTest {
+        val old = TestData.NOW.minus(Duration.ofDays(400))
+        history.setEvents(listOf(TestData.play(artist = "Band"), TestData.play(artist = "Band", playedAt = old)))
+
+        viewModel("kind" to "artist", "name" to "Band").uiState.test {
+            val state = expectMostRecentItem()
+            assertEquals(TimeRange.LIFETIME, state.range)
+            assertEquals(2, state.stats?.streams)
         }
     }
 }
