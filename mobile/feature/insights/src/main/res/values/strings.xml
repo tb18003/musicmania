@@ -24,4 +24,27 @@
     <string name="feature_insights_empty_title">Not enough data yet</string>
     <string name="feature_insights_empty_message">Insights need listening history. Keep listening, or import your Spotify data for instant lifetime insights.</string>
     <string name="feature_insights_import">Import history</string>
+    <string name="feature_insights_sessions">Listening sessions</string>
+    <string name="feature_insights_sessions_count">sessions</string>
+    <string name="feature_insights_sessions_average">on average</string>
+    <string name="feature_insights_sessions_start">You usually press play around %1$s</string>
+    <string name="feature_insights_sessions_longest">Longest: %1$s · %2$s · %3$s</string>
+    <string name="feature_insights_duration_minutes">%1$d min</string>
+    <string name="feature_insights_duration_hours">%1$d h %2$d min</string>
+    <string name="feature_insights_obsessions">Obsessions</string>
+    <string name="feature_insights_obsession_detail">%1$s in one week · from %2$s</string>
+    <string name="feature_insights_rediscoveries">Rediscoveries</string>
+    <string name="feature_insights_returned_on">Back on %1$s</string>
+    <plurals name="feature_insights_songs">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <plurals name="feature_insights_times">
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d times</item>
+    </plurals>
+    <plurals name="feature_insights_days_away">
+        <item quantity="one">After %1$d day away</item>
+        <item quantity="other">After %1$d days away</item>
+    </plurals>
 </resources>

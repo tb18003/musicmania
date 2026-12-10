@@ -5,6 +5,8 @@
  */
 
 import { dayRange, localDateOf, weekRange } from '$lib/domain/dates'
+import { easterEggFor, type EasterEgg } from '$lib/domain/easter-eggs'
+import { onThisDay, type OnThisDay } from '$lib/domain/memories'
 import type { HistoryRepository, SpotifyRemote } from '$lib/domain/repositories'
 import { computeStreaks, summarize, topArtist, type ArtistCount } from '$lib/domain/stats'
 import type { HistorySync } from '$lib/domain/sync'
@@ -19,6 +21,8 @@ export interface HomeState {
   streaks: Streaks
   topArtist: ArtistCount | null
   nowPlaying: NowPlaying | null
+  easterEgg: EasterEgg | null
+  onThisDay: readonly OnThisDay[]
   totalPlays: number
   sync: SyncStatus
   error: AppError | null
@@ -44,6 +48,8 @@ export class HomeViewModel {
     streaks: { current: 0, longest: 0, longestEndedOn: null },
     topArtist: null,
     nowPlaying: null,
+    easterEgg: null,
+    onThisDay: [],
     totalPlays: 0,
     sync: { running: false, lastSuccess: null, possibleGap: false },
     error: null,
@@ -76,12 +82,14 @@ export class HomeViewModel {
     const today = localDateOf(now())
     const day = dayRange(today)
     const week = weekRange(today)
-    const [todayPlays, weekPlays, times, total] = await Promise.all([
+    const [todayPlays, weekPlays, times, total, memories] = await Promise.all([
       history.playsBetween(day.start, day.end),
       history.playsBetween(week.start, week.end),
       history.playTimes(),
       history.count(),
+      onThisDay(history, now()),
     ])
+    this.state.onThisDay = memories
     this.state.today = summarize(todayPlays)
     this.state.week = summarize(weekPlays)
     this.state.topArtist = topArtist(weekPlays)
@@ -93,7 +101,10 @@ export class HomeViewModel {
   async #loadRemote(): Promise<void> {
     const [profile, playing] = await Promise.all([this.#deps.remote.me(), this.#deps.remote.nowPlaying()])
     if (profile.ok) this.state.profile = profile.data
-    if (playing.ok) this.state.nowPlaying = playing.data
+    if (playing.ok) {
+      this.state.nowPlaying = playing.data
+      this.state.easterEgg = playing.data ? easterEggFor([playing.data.artistName]) : null
+    }
   }
 
   async syncNow(): Promise<void> {

@@ -24,6 +24,8 @@ test('history and top rows open the detail screen; broken links go home', async 
 
   await page.getByRole('button', { name: 'Top', exact: true }).click()
   await page.getByText('Artists').click()
+  // Wait for the artist list: until then the track rows (also by Coral Echo) are still showing.
+  await expect(page.getByText('dream pop')).toBeVisible()
   await page.getByRole('link', { name: /Coral Echo/ }).click()
   await expect(page.getByRole('heading', { name: 'Coral Echo' })).toBeVisible()
   // Synced on sign-in: two plays of Low Tide by Coral Echo, inside the selected 4 weeks.

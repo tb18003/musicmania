@@ -24,4 +24,30 @@
     <string name="feature_insights_empty_title">Aún no hay suficientes datos</string>
     <string name="feature_insights_empty_message">Los insights necesitan historial. Sigue escuchando o importa tus datos de Spotify para verlos al instante.</string>
     <string name="feature_insights_import">Importar historial</string>
+    <string name="feature_insights_sessions">Sesiones de escucha</string>
+    <string name="feature_insights_sessions_count">sesiones</string>
+    <string name="feature_insights_sessions_average">de media</string>
+    <string name="feature_insights_sessions_start">Sueles darle al play sobre las %1$s</string>
+    <string name="feature_insights_sessions_longest">La más larga: %1$s · %2$s · %3$s</string>
+    <string name="feature_insights_duration_minutes">%1$d min</string>
+    <string name="feature_insights_duration_hours">%1$d h %2$d min</string>
+    <string name="feature_insights_obsessions">Obsesiones</string>
+    <string name="feature_insights_obsession_detail">%1$s en una semana · desde el %2$s</string>
+    <string name="feature_insights_rediscoveries">Redescubrimientos</string>
+    <string name="feature_insights_returned_on">Volviste el %1$s</string>
+    <plurals name="feature_insights_songs">
+        <item quantity="one">%1$d canción</item>
+        <item quantity="many">%1$d canciones</item>
+        <item quantity="other">%1$d canciones</item>
+    </plurals>
+    <plurals name="feature_insights_times">
+        <item quantity="one">%1$d vez</item>
+        <item quantity="many">%1$d veces</item>
+        <item quantity="other">%1$d veces</item>
+    </plurals>
+    <plurals name="feature_insights_days_away">
+        <item quantity="one">Tras %1$d día sin escucharle</item>
+        <item quantity="many">Tras %1$d días sin escucharle</item>
+        <item quantity="other">Tras %1$d días sin escucharle</item>
+    </plurals>
 </resources>

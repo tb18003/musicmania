@@ -51,6 +51,11 @@ const insights = (overrides: Partial<Insights> = {}): Insights => ({
   ],
   comparison: { current: summary(150), previous: summary(100) },
   hasHistory: true,
+  stories: {
+    sessions: { count: 0, averageMs: 0, longest: null, typicalStartHour: null },
+    obsessions: [],
+    rediscoveries: [],
+  },
   ...overrides,
 })
 const context = () =>
@@ -59,6 +64,33 @@ const render_ = (state: InsightsState, onimport = vi.fn(), onrange = vi.fn()) =>
   render(InsightsScreen, { props: { state, onrange, onimport }, context: context() })
 
 describe('InsightsScreen', () => {
+  it('tells the listening stories', () => {
+    const start = new Date(2026, 10, 20, 21).getTime()
+    render_({
+      range: 'FOUR_WEEKS',
+      loading: false,
+      insights: insights({
+        stories: {
+          sessions: {
+            count: 4,
+            averageMs: 2_700_000,
+            longest: { start, end: start + 5_400_000, streams: 22 },
+            typicalStartHour: 21,
+          },
+          obsessions: [{ trackName: 'Loop', artistName: 'Band', imageUrl: null, streams: 9, weekStart: '2026-11-02' }],
+          rediscoveries: [{ artistName: 'Comeback', imageUrl: null, daysAway: 120, returnedOn: '2026-11-10' }],
+        },
+      }),
+    })
+    expect(screen.getByText('Listening sessions')).toBeTruthy()
+    expect(screen.getByText('45 min')).toBeTruthy()
+    expect(screen.getByText(/1 h 30 min · 22 songs/)).toBeTruthy()
+    expect(screen.getByText('Loop')).toBeTruthy()
+    expect(screen.getByText(/9 times/)).toBeTruthy()
+    expect(screen.getByText('Comeback')).toBeTruthy()
+    expect(screen.getByText('After 120 days away')).toBeTruthy()
+  })
+
   it('describes every chart for screen readers', () => {
     render_({ range: 'FOUR_WEEKS', loading: false, insights: insights() })
     expect(screen.getByText('Evening drifter')).toBeTruthy()

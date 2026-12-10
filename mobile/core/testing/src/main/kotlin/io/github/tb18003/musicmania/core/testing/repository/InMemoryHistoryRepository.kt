@@ -153,6 +153,13 @@ class InMemoryHistoryRepository(private val zone: ZoneId = ZoneOffset.UTC) : His
 
     override fun observeEventCount(): Flow<Int> = events.map { it.size }
 
+    override suspend fun scan(range: DateRange, visit: (PlayEvent) -> Unit) {
+        events.value
+            .filter { !it.playedAt.isBefore(range.start) && it.playedAt.isBefore(range.endExclusive) }
+            .sortedBy { it.playedAt }
+            .forEach(visit)
+    }
+
     override suspend fun syncRecentlyPlayed(): DataResult<Int> = syncResult
 
     private fun stats(plays: List<PlayEvent>): ItemStats {

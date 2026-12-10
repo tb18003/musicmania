@@ -63,12 +63,32 @@ describe('HomeViewModel', () => {
     await settle()
     expect(vm.state.profile?.displayName).toBe('Ana')
     expect(vm.state.nowPlaying?.trackName).toBe('Low Tide')
+    expect(vm.state.easterEgg).toBeNull()
     expect(vm.state.totalPlays).toBe(0)
 
     await sync.run()
     await settle()
     expect(vm.state.totalPlays).toBe(1)
     expect(vm.state.sync.lastSuccess).toBe(NOW)
+    stop()
+  })
+
+  it('remembers past years and spots The Smiths playing', async () => {
+    const { vm, history, remote } = await setup()
+    await history.addPlays([play({ trackName: 'Last Summer', playedAt: new Date(2025, 10, 24, 20).getTime() })])
+    remote.playing = success({
+      trackName: 'Song',
+      artistName: 'The Smiths',
+      imageUrl: null,
+      isPlaying: true,
+      progressMs: 1,
+      durationMs: 2,
+    })
+
+    const stop = vm.start()
+    await settle()
+    expect(vm.state.easterEgg).toBe('SMITHS')
+    expect(vm.state.onThisDay.map((memory) => [memory.yearsAgo, memory.track.item.name])).toEqual([[1, 'Last Summer']])
     stop()
   })
 

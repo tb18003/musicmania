@@ -44,6 +44,18 @@ interface PlayEventDao {
     @Query("SELECT * FROM play_events ORDER BY playedAt ASC LIMIT :limit OFFSET :offset")
     suspend fun page(limit: Int, offset: Int): List<PlayEventEntity>
 
+    /** Keyset page of plays in [start, end), ordered by (playedAt, id), strictly after (afterAt, afterId). */
+    @Query(
+        """
+        SELECT * FROM play_events
+        WHERE playedAt >= :start AND playedAt < :end
+          AND (playedAt > :afterAt OR (playedAt = :afterAt AND id > :afterId))
+        ORDER BY playedAt ASC, id ASC
+        LIMIT :limit
+        """,
+    )
+    suspend fun chunk(start: Long, end: Long, afterAt: Long, afterId: Long, limit: Int): List<PlayEventEntity>
+
     @Query("SELECT COUNT(*) FROM play_events")
     fun observeCount(): Flow<Int>
 

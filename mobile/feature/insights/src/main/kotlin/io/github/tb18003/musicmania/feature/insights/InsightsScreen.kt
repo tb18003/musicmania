@@ -100,17 +100,25 @@ fun InsightsScreen(
                 item { HeatmapCard(state.heatmap, Modifier.staggeredEntrance(1)) }
                 item { StreakAndCompareRow(insights, Modifier.staggeredEntrance(2)) }
                 item { HabitsCard(insights.habits, Modifier.staggeredEntrance(3)) }
-                item { MilestonesSection(insights.milestones, Modifier.staggeredEntrance(4)) }
+                state.stories?.let { stories ->
+                    if (stories.sessions.count > 0) item { SessionsCard(stories.sessions, Modifier.staggeredEntrance(4)) }
+                    if (stories.obsessions.isNotEmpty()) item { ObsessionsCard(stories.obsessions, Modifier.staggeredEntrance(5)) }
+                    if (stories.rediscoveries.isNotEmpty()) {
+                        item { RediscoveriesCard(stories.rediscoveries, Modifier.staggeredEntrance(6)) }
+                    }
+                }
+                item { MilestonesSection(insights.milestones, Modifier.staggeredEntrance(7)) }
             }
         }
     }
 }
 
 @Composable
-private fun InsightCard(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun InsightCard(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainer,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
     ) {
         Column(Modifier.padding(20.dp)) {

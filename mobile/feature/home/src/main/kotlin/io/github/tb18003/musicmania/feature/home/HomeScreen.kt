@@ -63,8 +63,10 @@ import io.github.tb18003.musicmania.core.designsystem.component.bouncyClickable
 import io.github.tb18003.musicmania.core.designsystem.component.staggeredEntrance
 import io.github.tb18003.musicmania.core.designsystem.theme.MusicManiaTheme
 import io.github.tb18003.musicmania.core.model.Artist
+import io.github.tb18003.musicmania.core.model.EasterEgg
 import io.github.tb18003.musicmania.core.model.NowPlaying
 import io.github.tb18003.musicmania.core.model.Track
+import io.github.tb18003.musicmania.core.model.TrackPlayCount
 import io.github.tb18003.musicmania.core.ui.MediaRow
 import io.github.tb18003.musicmania.core.ui.MediaRowSkeleton
 import io.github.tb18003.musicmania.core.ui.SectionHeader
@@ -82,12 +84,14 @@ data class HomeActions(
     val onOpenInsights: () -> Unit = {},
     val onOpenImport: () -> Unit = {},
     val onOpenSettings: () -> Unit = {},
+    val onMemoryClick: (TrackPlayCount) -> Unit = {},
 )
 
 @Composable
 fun HomeRoute(actions: HomeActions, snackbarHostState: SnackbarHostState, viewModel: HomeViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val nowPlaying by viewModel.nowPlaying.collectAsStateWithLifecycle()
+    val easterEgg by viewModel.easterEgg.collectAsStateWithLifecycle()
     val errorMessage = state.error?.message()
     LaunchedEffect(errorMessage) {
         if (errorMessage != null) {
@@ -95,24 +99,42 @@ fun HomeRoute(actions: HomeActions, snackbarHostState: SnackbarHostState, viewMo
             viewModel.dismissError()
         }
     }
-    HomeScreen(state = state, nowPlaying = nowPlaying, actions = actions, onRefresh = viewModel::refresh)
+    HomeScreen(state = state, nowPlaying = nowPlaying, easterEgg = easterEgg, actions = actions, onRefresh = viewModel::refresh)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(state: HomeUiState, nowPlaying: NowPlaying?, actions: HomeActions, onRefresh: () -> Unit, modifier: Modifier = Modifier) {
+fun HomeScreen(
+    state: HomeUiState,
+    nowPlaying: NowPlaying?,
+    actions: HomeActions,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+    easterEgg: EasterEgg? = null,
+) {
     PullToRefreshBox(isRefreshing = state.isRefreshing, onRefresh = onRefresh, modifier = modifier.fillMaxSize()) {
         LazyColumn(contentPadding = PaddingValues(bottom = 32.dp), modifier = Modifier.fillMaxSize()) {
             item { Header(state, actions.onOpenSettings) }
             item {
                 AnimatedVisibility(nowPlaying != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
                     nowPlaying?.let {
-                        NowPlayingCard(it, onClick = { actions.onTrackClick(it.track) }, modifier = Modifier.padding(horizontal = 20.dp))
+                        EasterEggFrame(easterEgg, Modifier.padding(horizontal = 20.dp)) {
+                            NowPlayingCard(it, onClick = { actions.onTrackClick(it.track) })
+                        }
                     }
                 }
             }
             item { StatsSection(state) }
             item { ShortcutsRow(state, actions) }
+            if (state.onThisDay.isNotEmpty()) {
+                item {
+                    SectionHeader(
+                        stringResource(R.string.feature_home_on_this_day),
+                        Modifier.padding(start = 20.dp, top = 24.dp, end = 8.dp),
+                    )
+                }
+                item { OnThisDayCarousel(state.onThisDay, actions.onMemoryClick) }
+            }
             if (state.topArtists.isNotEmpty()) {
                 item {
                     SectionHeader(

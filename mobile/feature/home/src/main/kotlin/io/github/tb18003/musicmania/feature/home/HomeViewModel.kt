@@ -12,14 +12,18 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.tb18003.musicmania.core.common.result.AppError
 import io.github.tb18003.musicmania.core.common.result.DataResult
 import io.github.tb18003.musicmania.core.domain.repository.UserRepository
+import io.github.tb18003.musicmania.core.domain.stats.EasterEggs
 import io.github.tb18003.musicmania.core.domain.usecase.GetListeningOverviewUseCase
+import io.github.tb18003.musicmania.core.domain.usecase.GetOnThisDayUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.GetTopArtistsUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.GetTopTracksUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.ListeningOverview
 import io.github.tb18003.musicmania.core.domain.usecase.ObserveNowPlayingUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.SyncListeningDataUseCase
 import io.github.tb18003.musicmania.core.model.Artist
+import io.github.tb18003.musicmania.core.model.EasterEgg
 import io.github.tb18003.musicmania.core.model.NowPlaying
+import io.github.tb18003.musicmania.core.model.OnThisDay
 import io.github.tb18003.musicmania.core.model.Ranked
 import io.github.tb18003.musicmania.core.model.TimeRange
 import io.github.tb18003.musicmania.core.model.Track
@@ -41,6 +45,8 @@ data class HomeUiState(
     val overview: ListeningOverview? = null,
     val topArtists: List<Ranked<Artist>> = emptyList(),
     val topTracks: List<Ranked<Track>> = emptyList(),
+    /** "A year ago you were listening to…", most recent year first; empty hides the section. */
+    val onThisDay: List<OnThisDay> = emptyList(),
     val isRefreshing: Boolean = false,
     val error: AppError? = null,
 )
@@ -52,6 +58,7 @@ class HomeViewModel @Inject constructor(
     getTopArtists: GetTopArtistsUseCase,
     getTopTracks: GetTopTracksUseCase,
     observeNowPlaying: ObserveNowPlayingUseCase,
+    getOnThisDay: GetOnThisDayUseCase,
     private val syncListeningData: SyncListeningDataUseCase,
 ) : ViewModel() {
     private val refreshState = MutableStateFlow(RefreshState())
@@ -60,15 +67,19 @@ class HomeViewModel @Inject constructor(
         userRepository.profile,
         getOverview(TimeRange.FOUR_WEEKS),
         getTopArtists(TimeRange.FOUR_WEEKS).map { it.take(PREVIEW_ARTISTS) }.onStart { emit(emptyList()) },
-        getTopTracks(TimeRange.FOUR_WEEKS).map { it.take(PREVIEW_TRACKS) }.onStart { emit(emptyList()) },
+        combine(
+            getTopTracks(TimeRange.FOUR_WEEKS).map { it.take(PREVIEW_TRACKS) }.onStart { emit(emptyList()) },
+            getOnThisDay().onStart { emit(emptyList()) },
+        ) { tracks, memories -> tracks to memories },
         refreshState,
-    ) { profile, overview, artists, tracks, refresh ->
+    ) { profile, overview, artists, (tracks, memories), refresh ->
         HomeUiState(
             isLoading = false,
             profile = profile,
             overview = overview,
             topArtists = artists,
             topTracks = tracks,
+            onThisDay = memories,
             isRefreshing = refresh.isRefreshing,
             error = refresh.error,
         )
@@ -76,6 +87,11 @@ class HomeViewModel @Inject constructor(
 
     /** Polled only while the screen is visible (WhileSubscribed), saving API quota. */
     val nowPlaying: StateFlow<NowPlaying?> = observeNowPlaying()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /** The nod the playing track triggers, if any. */
+    val easterEgg: StateFlow<EasterEgg?> = nowPlaying
+        .map { playing -> playing?.let { EasterEggs.forArtists(it.track.artists.map { artist -> artist.name }) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     init {

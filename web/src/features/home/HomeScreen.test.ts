@@ -23,6 +23,8 @@ const state = (overrides: Partial<HomeState> = {}): HomeState => ({
   streaks: { current: 1, longest: 12, longestEndedOn: null },
   topArtist: { artistName: 'Coral Echo', streams: 42, imageUrl: null },
   nowPlaying: null,
+  easterEgg: null,
+  onThisDay: [],
   totalPlays: 1_500,
   sync: { running: false, lastSuccess: NOW - 5 * 60_000, possibleGap: false },
   error: null,
@@ -43,6 +45,49 @@ describe('HomeScreen', () => {
     expect(screen.getByText('day')).toBeTruthy()
     expect(screen.getByText('Best: 12 days')).toBeTruthy()
     expect(screen.getByText('Coral Echo')).toBeTruthy()
+  })
+
+  it('remembers what you played years ago and hides a Smiths easter egg on the now-playing card', async () => {
+    const track = {
+      id: 'abc123',
+      name: 'Last Summer',
+      artistName: 'Coral Echo',
+      albumId: null,
+      albumName: null,
+      imageUrl: null,
+    }
+    render(HomeScreen, {
+      props: {
+        state: state({
+          nowPlaying: {
+            trackName: 'Song',
+            artistName: 'The Smiths',
+            imageUrl: null,
+            isPlaying: true,
+            progressMs: 1,
+            durationMs: 2,
+          },
+          easterEgg: 'SMITHS',
+          onThisDay: [
+            { yearsAgo: 1, track: { rank: 1, item: track, movement: { kind: 'unknown' }, streams: 3, listenedMs: 1 } },
+          ],
+        }),
+        now: NOW,
+        onsync: vi.fn(),
+        onimport: vi.fn(),
+        onsettings: vi.fn(),
+      },
+      context: context(),
+    })
+    const teaser = screen.getByRole('button', { name: /this band has a story/ })
+    expect(teaser.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByText(/Summer loved The Smiths too/)).toBeNull()
+    await fireEvent.click(teaser)
+    expect(teaser.getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByText(/Summer loved The Smiths too/)).toBeTruthy()
+    expect(screen.getByText('Around this date, years ago')).toBeTruthy()
+    expect(screen.getByText('1 year ago')).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Last Summer/ }).getAttribute('href')).toContain('kind=track')
   })
 
   it('a brand-new history explains how it fills up', () => {

@@ -16,10 +16,11 @@ The only server is the optional friends ranking, which receives opt-in totals, n
 | | |
 |---|---|
 | 🏆 **Tops** | Tracks, artists, albums and genres for 4 weeks / 6 months / 1 year / all time, with ▲▼ NEW movement versus the previous snapshot, and a shareable cover mosaic where the most played covers are the biggest |
-| 🎧 **Now playing** | Live card that tints itself with the album art, with the cover spinning as a vinyl record and smooth progress |
+| 🎧 **Now playing** | Live card that tints itself with the album art, with the cover spinning as a vinyl record and smooth progress (some artists hide a small easter egg) |
+| 🕰️ **On this day** | The song you played most around today's date, one to five years ago |
 | 🕘 **History** | Every play, grouped by day, kept up to date by an hourly background sync |
 | 📦 **Lifetime import** | Import Spotify's *Extended Streaming History* (`.zip` or `.json`) for free, on device |
-| 🧭 **Insights** | Listening clock, weekday × hour heatmap, streaks, skip/shuffle rates, platforms, period comparison, milestones |
+| 🧭 **Insights** | Listening clock, weekday × hour heatmap, streaks, skip/shuffle rates, platforms, period comparison, listening sessions, obsessions (a song on repeat for a week), rediscovered artists, milestones |
 | ✨ **Recap** | "Wrapped, any time": animated stories for any month or year, with a shareable card |
 | 🔎 **Details** | Per track/artist/album: your streams, minutes, first/last listen, monthly chart |
 | ➕ **Playlists** | Turn your top tracks into a private Spotify playlist |

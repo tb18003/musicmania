@@ -9,6 +9,7 @@ import type { TimeRange } from '$lib/model/top'
 import { localDateOf, type DateRange } from './dates'
 import type { HistoryRepository } from './repositories'
 import { computeStreaks, SummaryAccumulator, type Accumulator } from './stats'
+import { ListeningStoriesAccumulator, type ListeningStories } from './stories'
 
 const DAY_MS = 24 * 60 * 60_000
 const HOURS = 24
@@ -193,6 +194,8 @@ export interface Insights extends PatternResult {
   readonly milestones: readonly Milestone[]
   readonly comparison: PeriodComparison
   readonly hasHistory: boolean
+  /** Sessions, obsessions and rediscoveries of the window (GetListeningStoriesUseCase). */
+  readonly stories: ListeningStories
 }
 
 /** Port of GetInsightsUseCase, in at most two streamed passes over the history. */
@@ -207,10 +210,12 @@ export class GetInsights {
     const current = new SummaryAccumulator()
     const before = new SummaryAccumulator()
     const lifetime = new SummaryAccumulator()
+    const stories = new ListeningStoriesAccumulator(window)
 
     // One pass over everything up to now feeds the window, the previous window and the lifetime.
     await history.scan(0, window.end, (play) => {
       lifetime.add(play)
+      stories.add(play)
       if (play.playedAt >= window.start) {
         current.add(play)
         patterns.add(play)
@@ -229,6 +234,7 @@ export class GetInsights {
       milestones: computeMilestones(lifetimeSummary, streaks.longest),
       comparison: { current: current.result(), previous: before.result() },
       hasHistory: times.length > 0,
+      stories: stories.result(),
     }
   }
 }

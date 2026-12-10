@@ -10,11 +10,14 @@ import app.cash.turbine.test
 import io.github.tb18003.musicmania.core.common.result.AppError
 import io.github.tb18003.musicmania.core.common.result.DataResult
 import io.github.tb18003.musicmania.core.domain.usecase.GetListeningOverviewUseCase
+import io.github.tb18003.musicmania.core.domain.usecase.GetOnThisDayUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.GetTopArtistsUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.GetTopTracksUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.ObserveNowPlayingUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.RefreshTopItemsUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.SyncListeningDataUseCase
+import io.github.tb18003.musicmania.core.model.EasterEgg
+import io.github.tb18003.musicmania.core.model.NowPlaying
 import io.github.tb18003.musicmania.core.model.TimeRange
 import io.github.tb18003.musicmania.core.model.TopList
 import io.github.tb18003.musicmania.core.testing.MainDispatcherRule
@@ -26,6 +29,7 @@ import io.github.tb18003.musicmania.core.testing.repository.InMemoryHistoryRepos
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
+import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.time.Duration.Companion.seconds
@@ -36,13 +40,15 @@ class HomeViewModelTest {
 
     private val history = InMemoryHistoryRepository()
     private val topItems = FakeTopItemsRepository()
+    private val playback = FakePlaybackRepository()
 
     private fun viewModel() = HomeViewModel(
         userRepository = FakeUserRepository(),
         getOverview = GetListeningOverviewUseCase(history, TestData.fixedClock),
         getTopArtists = GetTopArtistsUseCase(topItems, history, TestData.fixedClock),
         getTopTracks = GetTopTracksUseCase(topItems, history, TestData.fixedClock),
-        observeNowPlaying = ObserveNowPlayingUseCase(FakePlaybackRepository(), 1.seconds, 1.seconds),
+        observeNowPlaying = ObserveNowPlayingUseCase(playback, 1.seconds, 1.seconds),
+        getOnThisDay = GetOnThisDayUseCase(history, TestData.fixedClock),
         syncListeningData = SyncListeningDataUseCase(history, RefreshTopItemsUseCase(topItems)),
     )
 
@@ -71,6 +77,35 @@ class HomeViewModelTest {
             assertEquals(AppError.RateLimited(30), expectMostRecentItem().error)
             viewModel.dismissError()
             assertEquals(null, awaitItem().error)
+        }
+    }
+
+    @Test
+    fun `memories show the top track around this date in past years`() = runTest {
+        val now = TestData.NOW.atZone(ZoneOffset.UTC)
+        history.setEvents(
+            listOf(
+                TestData.play(track = "Last Summer", playedAt = now.minusYears(1).minusDays(2).toInstant()),
+                TestData.play(track = "Old Flame", playedAt = now.minusYears(3).plusDays(1).toInstant()),
+                TestData.play(track = "Old Flame", playedAt = now.minusYears(3).toInstant()),
+                TestData.play(track = "Too Far", playedAt = now.minusYears(2).minusDays(10).toInstant()),
+            ),
+        )
+
+        viewModel().uiState.test {
+            val memories = expectMostRecentItem().onThisDay
+            assertEquals(listOf(1 to "Last Summer", 3 to "Old Flame"), memories.map { it.yearsAgo to it.track.trackName })
+            assertEquals(2, memories.last().track.streams)
+        }
+    }
+
+    @Test
+    fun `the smiths playing trigger the summer easter egg`() = runTest {
+        val track = TestData.track("t1", artist = "The Smiths")
+        playback.default = DataResult.Success(NowPlaying(track, progressMs = 0, isPlaying = true, fetchedAt = TestData.NOW))
+
+        viewModel().easterEgg.test {
+            assertEquals(EasterEgg.SMITHS, expectMostRecentItem())
         }
     }
 }
