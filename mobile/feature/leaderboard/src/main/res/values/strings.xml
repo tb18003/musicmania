@@ -35,4 +35,8 @@
     <string name="feature_leaderboard_compatibility_description">%1$d%% musical compatibility</string>
     <string name="feature_leaderboard_compatibility_shared">You both love %1$s</string>
     <string name="feature_leaderboard_compatibility_none">No artists in common in this period</string>
+    <plurals name="feature_leaderboard_badges">
+        <item quantity="one">🏅 %1$d weekly-challenge badge in this period</item>
+        <item quantity="other">🏅 %1$d weekly-challenge badges in this period</item>
+    </plurals>
 </resources>

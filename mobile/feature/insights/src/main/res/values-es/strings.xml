@@ -50,4 +50,42 @@
         <item quantity="many">Tras %1$d días sin escucharle</item>
         <item quantity="other">Tras %1$d días sin escucharle</item>
     </plurals>
+    <string name="feature_insights_challenges">Retos de la semana</string>
+    <plurals name="feature_insights_challenges_days_left">
+        <item quantity="one">Último día: mañana empieza una semana nueva</item>
+        <item quantity="many">Quedan %1$d días esta semana</item>
+        <item quantity="other">Quedan %1$d días esta semana</item>
+    </plurals>
+    <string name="feature_insights_challenge_explorer">Explorador</string>
+    <string name="feature_insights_challenge_variety">Variedad</string>
+    <string name="feature_insights_challenge_consistency">Constancia</string>
+    <plurals name="feature_insights_challenge_explorer_goal">
+        <item quantity="one">Descubre %1$d artista que nunca hayas escuchado</item>
+        <item quantity="many">Descubre %1$d artistas que nunca hayas escuchado</item>
+        <item quantity="other">Descubre %1$d artistas que nunca hayas escuchado</item>
+    </plurals>
+    <plurals name="feature_insights_challenge_variety_goal">
+        <item quantity="one">Escucha %1$d artista distinto</item>
+        <item quantity="many">Escucha %1$d artistas distintos</item>
+        <item quantity="other">Escucha %1$d artistas distintos</item>
+    </plurals>
+    <plurals name="feature_insights_challenge_consistency_goal">
+        <item quantity="one">Escucha música %1$d día</item>
+        <item quantity="many">Escucha música %1$d días distintos</item>
+        <item quantity="other">Escucha música %1$d días distintos</item>
+    </plurals>
+    <string name="feature_insights_challenge_progress_description">%1$s: %2$d de %3$d</string>
+    <string name="feature_insights_badges">Insignias</string>
+    <plurals name="feature_insights_badge_description">
+        <item quantity="one">Insignia %1$s, conseguida %2$d vez</item>
+        <item quantity="many">Insignia %1$s, conseguida %2$d veces</item>
+        <item quantity="other">Insignia %1$s, conseguida %2$d veces</item>
+    </plurals>
+    <plurals name="feature_insights_perfect_weeks">
+        <item quantity="one">%1$d semana perfecta: todos los retos completados</item>
+        <item quantity="many">%1$d semanas perfectas: todos los retos completados</item>
+        <item quantity="other">%1$d semanas perfectas: todos los retos completados</item>
+    </plurals>
+    <string name="feature_insights_badges_none">Completa un reto para conseguir tu primera insignia</string>
+    <string name="feature_insights_badges_perfect_hint">Completa los tres en una semana para una semana perfecta</string>
 </resources>

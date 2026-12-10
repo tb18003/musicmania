@@ -98,6 +98,8 @@ data class SharedPeriodStats(
     val uniqueTracks: Int,
     val currentStreak: Int,
     val longestStreak: Int,
+    /** Weekly challenges completed in the weeks that start inside the period. */
+    val badges: Int,
     val topArtists: List<RankedItem>,
     val topTracks: List<RankedItem>,
 )
@@ -112,6 +114,8 @@ data class FriendStats(
     val currentStreak: Int,
     val topArtists: List<RankedItem>,
     val topTracks: List<RankedItem>,
+    /** Weekly-challenge badges of the period (0 from servers that predate them). */
+    val badges: Int = 0,
 )
 
 /**

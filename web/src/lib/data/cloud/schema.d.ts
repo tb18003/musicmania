@@ -362,6 +362,11 @@ export interface components {
             currentStreak: number;
             /** @default 0 */
             longestStreak: number;
+            /**
+             * @description Weekly challenges completed in the weeks that start inside the period
+             * @default 0
+             */
+            badges: number;
             topArtists?: components["schemas"]["TopItem"][];
             topTracks?: components["schemas"]["TopItem"][];
         };

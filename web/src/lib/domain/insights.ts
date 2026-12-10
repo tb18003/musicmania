@@ -10,6 +10,7 @@ import { localDateOf, type DateRange } from './dates'
 import type { HistoryRepository } from './repositories'
 import { computeStreaks, SummaryAccumulator, type Accumulator } from './stats'
 import { ListeningStoriesAccumulator, type ListeningStories } from './stories'
+import { WeeklyChallengesAccumulator, type WeeklyChallenges } from './challenges'
 
 const DAY_MS = 24 * 60 * 60_000
 const HOURS = 24
@@ -196,6 +197,8 @@ export interface Insights extends PatternResult {
   readonly hasHistory: boolean
   /** Sessions, obsessions and rediscoveries of the window (GetListeningStoriesUseCase). */
   readonly stories: ListeningStories
+  /** This week's challenges and every badge (independent of the range; GetWeeklyChallengesUseCase). */
+  readonly challenges: WeeklyChallenges
 }
 
 /** Port of GetInsightsUseCase, in at most two streamed passes over the history. */
@@ -211,11 +214,13 @@ export class GetInsights {
     const before = new SummaryAccumulator()
     const lifetime = new SummaryAccumulator()
     const stories = new ListeningStoriesAccumulator(window)
+    const challenges = new WeeklyChallengesAccumulator(localDateOf(now()))
 
     // One pass over everything up to now feeds the window, the previous window and the lifetime.
     await history.scan(0, window.end, (play) => {
       lifetime.add(play)
       stories.add(play)
+      challenges.add(play)
       if (play.playedAt >= window.start) {
         current.add(play)
         patterns.add(play)
@@ -235,6 +240,7 @@ export class GetInsights {
       comparison: { current: current.result(), previous: before.result() },
       hasHistory: times.length > 0,
       stories: stories.result(),
+      challenges: challenges.result(),
     }
   }
 }

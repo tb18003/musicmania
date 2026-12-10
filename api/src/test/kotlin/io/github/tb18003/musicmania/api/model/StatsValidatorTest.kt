@@ -43,6 +43,7 @@ class StatsValidatorTest {
     fun `values must fit the period`() {
         assertTrue(problemsOf(week(minutes = 7 * 24 * 60 + 1)).contains("minutes"))
         assertTrue(problemsOf(week().copy(currentStreak = 11)).contains("currentStreak"))
+        assertTrue(problemsOf(week().copy(badges = -1)).contains("badges"))
     }
 
     @Test

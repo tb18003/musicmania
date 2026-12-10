@@ -121,6 +121,7 @@ internal fun CloudUserStatsDto.toModel() = FriendStats(
     currentStreak = currentStreak,
     topArtists = topArtists.map { it.toModel() },
     topTracks = topTracks.map { it.toModel() },
+    badges = badges,
 )
 
 internal fun SharedPeriodStats.toDto() = CloudPeriodStatsDto(
@@ -132,6 +133,7 @@ internal fun SharedPeriodStats.toDto() = CloudPeriodStatsDto(
     uniqueTracks = uniqueTracks,
     currentStreak = currentStreak,
     longestStreak = longestStreak,
+    badges = badges,
     topArtists = topArtists.map { it.toDto() },
     topTracks = topTracks.map { it.toDto() },
 )

@@ -132,6 +132,7 @@ class CloudNetworkDataSourceTest {
                     uniqueTracks = 70,
                     currentStreak = 3,
                     longestStreak = 10,
+                    badges = 2,
                     topArtists = listOf(CloudTopItemDto("Nova Lights", imageUrl = "https://i.scdn.co/image/nova")),
                 ),
             ),
@@ -145,7 +146,7 @@ class CloudNetworkDataSourceTest {
         val period = json.parseToJsonElement(request.body.readUtf8()).jsonObject["periods"]!!.jsonArray.single().jsonObject
         // Every field the API requires is present, and nothing it does not know about is sent.
         val required = setOf("kind", "start", "minutes", "streams", "uniqueArtists", "uniqueTracks")
-        val allowed = required + setOf("currentStreak", "longestStreak", "topArtists", "topTracks")
+        val allowed = required + setOf("currentStreak", "longestStreak", "badges", "topArtists", "topTracks")
         assertTrue(period.keys.containsAll(required), "missing: ${required - period.keys}")
         assertTrue(allowed.containsAll(period.keys), "unknown: ${period.keys - allowed}")
         val artist = period["topArtists"]!!.jsonArray.single().jsonObject

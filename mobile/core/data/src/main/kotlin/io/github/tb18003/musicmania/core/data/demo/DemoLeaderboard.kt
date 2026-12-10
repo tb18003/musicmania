@@ -32,6 +32,7 @@ internal class DemoLeaderboard @Inject constructor() {
         val artists: Int,
         val topArtists: List<String>,
         val topTracks: List<String>,
+        val badges: Int = 0,
     )
 
     private val friends = listOf(
@@ -45,9 +46,17 @@ internal class DemoLeaderboard @Inject constructor() {
             58,
             listOf("Nova Lights", "Velvet Static", "Paper Moons"),
             listOf("Neon Rain", "Afterglow"),
+            badges = 2,
         ),
-        Friend("demo_ana", "Ana", 1_510, 520, 30, 45, 33, listOf("Coral Echo", "Nova Lights"), listOf("Low Tide", "Neon Rain")),
-        Friend("demo_bruno", "Bruno", 980, 350, 5, 18, 71, listOf("Glass Harbor", "Saturn Kids"), listOf("Static Hearts", "Orbit")),
+        Friend("demo_ana", "Ana", 1_510, 520, 30, 45, 33, listOf("Coral Echo", "Nova Lights"), listOf("Low Tide", "Neon Rain"), badges = 3),
+        Friend(
+            "demo_bruno", "Bruno", 980, 350, 5, 18, 71,
+            listOf(
+                "Glass Harbor",
+                "Saturn Kids",
+            ),
+            listOf("Static Hearts", "Orbit"), badges = 1,
+        ),
         Friend("demo_carla", "Carla", 1_240, 300, 9, 9, 44, listOf("Paper Moons", "Coral Echo"), listOf("Afterglow", "Sunday Drive")),
     )
 
@@ -90,6 +99,7 @@ internal class DemoLeaderboard @Inject constructor() {
                 // Demo data has no covers: the generated artwork stands in for them.
                 friend.topArtists.map(::RankedItem),
                 friend.topTracks.map(::RankedItem),
+                friend.badges,
             ),
         )
     }

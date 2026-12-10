@@ -143,6 +143,7 @@ const FRIEND = {
   uniqueTracks: 200,
   currentStreak: 30,
   longestStreak: 41,
+  badges: 3,
   topArtists: [{ name: 'Friend Favourite', imageUrl: 'https://i.scdn.co/image/friend-favourite' }],
   topTracks: [{ name: 'Friend Anthem' }],
 }

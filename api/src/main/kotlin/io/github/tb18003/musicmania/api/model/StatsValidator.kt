@@ -19,6 +19,7 @@ object StatsValidator {
     const val MAX_TOP_ITEMS = 10
     private const val MAX_COUNT = 10_000_000
     private const val MAX_STREAK_DAYS = 36_600
+    private const val MAX_BADGES = 16_000
     private const val MAX_NAME_LENGTH = 200
     private val SPOTIFY_ITEM_ID = Regex("^[A-Za-z0-9]{1,64}$")
     private const val MAX_IMAGE_URL_LENGTH = 2048
@@ -54,6 +55,7 @@ object StatsValidator {
         ).forEach { (name, value) -> if (value !in 0..MAX_COUNT) add("$name must be between 0 and $MAX_COUNT") }
         if (period.currentStreak !in 0..MAX_STREAK_DAYS || period.longestStreak !in 0..MAX_STREAK_DAYS) add("streaks out of range")
         if (period.currentStreak > period.longestStreak) add("currentStreak cannot exceed longestStreak")
+        if (period.badges !in 0..MAX_BADGES) add("badges must be between 0 and $MAX_BADGES")
     }
 
     private fun topItemProblems(period: PeriodStats): List<String> = buildList {

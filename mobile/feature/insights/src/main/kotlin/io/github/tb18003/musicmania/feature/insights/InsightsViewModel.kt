@@ -12,9 +12,11 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.tb18003.musicmania.core.domain.usecase.GetInsightsUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.GetListeningStoriesUseCase
+import io.github.tb18003.musicmania.core.domain.usecase.GetWeeklyChallengesUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.Insights
 import io.github.tb18003.musicmania.core.model.ListeningStories
 import io.github.tb18003.musicmania.core.model.TimeRange
+import io.github.tb18003.musicmania.core.model.WeeklyChallenges
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -32,6 +34,8 @@ data class InsightsUiState(
     val heatmap: List<List<Long>> = emptyList(),
     /** Sessions, obsessions and rediscoveries; null while the history is being read. */
     val stories: ListeningStories? = null,
+    /** This week's challenges and badges (independent of [range]); null while the history is being read. */
+    val challenges: WeeklyChallenges? = null,
 ) {
     val isLoading: Boolean get() = insights == null
     val isEmpty: Boolean get() = insights != null && insights.comparison.current.streams == 0
@@ -42,8 +46,11 @@ class InsightsViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     getInsights: GetInsightsUseCase,
     getStories: GetListeningStoriesUseCase,
+    getChallenges: GetWeeklyChallengesUseCase,
 ) : ViewModel() {
     private val range = savedStateHandle.getStateFlow(KEY_RANGE, TimeRange.SIX_MONTHS)
+
+    private val challenges = getChallenges().map<WeeklyChallenges, WeeklyChallenges?> { it }.onStart { emit(null) }
 
     val uiState: StateFlow<InsightsUiState> = range
         .flatMapLatest { r ->
@@ -55,6 +62,7 @@ class InsightsViewModel @Inject constructor(
                 InsightsUiState(r, insights, insights?.let(::heatmapGrid).orEmpty(), stories)
             }
         }
+        .combine(challenges) { state, challenges -> state.copy(challenges = challenges) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), InsightsUiState())
 
     fun selectRange(newRange: TimeRange) {

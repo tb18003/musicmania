@@ -14,6 +14,7 @@ import {
   type SharedPeriodStats,
 } from '$lib/model/leaderboard'
 import { success, type DataResult } from '$lib/model/result'
+import { badgesSince, WeeklyChallengesAccumulator } from './challenges'
 import { compatibility, type Compatibility } from './compatibility'
 import { addDays, localDateOf, startOfDay, weekStart, type LocalDate } from './dates'
 import type { CloudRepository, HistoryRepository } from './repositories'
@@ -84,6 +85,7 @@ export async function buildSharedStats(history: HistoryRepository, now: number):
   const today = localDateOf(now)
   const times = await history.playTimes()
   const streaks = computeStreaks(times.map(localDateOf), today)
+  const weekly = new WeeklyChallengesAccumulator(today)
   const periods = LEADERBOARD_PERIODS.map((period) => {
     const start = periodStart(period, today)
     const end = periodEnd(period, start)
@@ -98,6 +100,7 @@ export async function buildSharedStats(history: HistoryRepository, now: number):
     }
   })
   await history.scan(0, now + 60_000, (play) => {
+    weekly.add(play)
     for (const p of periods) {
       if (play.playedAt < p.from || play.playedAt >= p.until) continue
       p.summary.add(play)
@@ -105,6 +108,7 @@ export async function buildSharedStats(history: HistoryRepository, now: number):
       p.tracks.add(play)
     }
   })
+  const challenges = weekly.result()
   return periods.map((p) => {
     const summary = p.summary.result()
     return {
@@ -116,6 +120,7 @@ export async function buildSharedStats(history: HistoryRepository, now: number):
       uniqueTracks: summary.uniqueTracks,
       currentStreak: streaks.current,
       longestStreak: streaks.longest,
+      badges: badgesSince(challenges, p.start),
       topArtists: p.artists.result().map((r) => rankedItem(r.item.name, r.item.imageUrl)),
       topTracks: p.tracks.result().map((r) => rankedItem(r.item.name, r.item.imageUrl)),
     }

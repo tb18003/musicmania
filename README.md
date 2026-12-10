@@ -20,14 +20,14 @@ The only server is the optional friends ranking, which receives opt-in totals, n
 | 🕰️ **On this day** | The song you played most around today's date, one to five years ago |
 | 🕘 **History** | Every play, grouped by day, kept up to date by an hourly background sync |
 | 📦 **Lifetime import** | Import Spotify's *Extended Streaming History* (`.zip` or `.json`) for free, on device |
-| 🧭 **Insights** | Listening clock, weekday × hour heatmap, streaks, skip/shuffle rates, platforms, period comparison, listening sessions, obsessions (a song on repeat for a week), rediscovered artists, milestones |
+| 🧭 **Insights** | Listening clock, weekday × hour heatmap, streaks, skip/shuffle rates, platforms, period comparison, listening sessions, obsessions (a song on repeat for a week), rediscovered artists, milestones, weekly challenges (Explorer, Variety, Consistency) with badges |
 | ✨ **Recap** | "Wrapped, any time": animated stories for any month or year, with a shareable card |
 | 🔎 **Details** | Per track/artist/album: your streams, minutes, first/last listen, monthly chart |
 | ➕ **Playlists** | Turn your top tracks into a private Spotify playlist |
 | 📱 **Widget** | Today's minutes and this week's top artist on your home screen |
 | 🎨 **Design** | Dark-first minimal UI, shared-element transitions, animated charts, Material You option, *reduce motion* support, English & Spanish |
 | 🧪 **Demo mode** | Explore everything with generated sample data, no account needed |
-| 🥇 **Friends ranking** | Optional: compare minutes, streams, streaks and artists with up to five friends (opt-in totals only), with a taste-compatibility score computed on your device |
+| 🥇 **Friends ranking** | Optional: compare minutes, streams, streaks and artists with up to five friends (opt-in totals only), with a taste-compatibility score computed on your device and each friend's challenge badges |
 | 🍏 **iPhone** | The installable web app: home, tops, history, lifetime import and the ranking, no App Store needed |
 
 ## Getting started
@@ -85,7 +85,7 @@ can compare their stats. Add the API URL to `mobile/local.properties`:
 MUSICMANIA_API_URL=https://your-api.run.app
 ```
 A **Ranking** tab appears. Sharing is opt-in (off by default) and only totals per week, month, year
-and all time are uploaded (minutes, streams, streaks, unique artists, top 10 with their public Spotify
+and all time are uploaded (minutes, streams, streaks, unique artists, challenge badges, top 10 with their public Spotify
 cover links) — never your history. Tap a friend to see their top artists and tracks with covers.
 You can stop sharing and delete your server data any time in *Settings → Friends ranking*.
 Without the URL, MusicMania stays 100 % local.

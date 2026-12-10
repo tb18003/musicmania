@@ -32,6 +32,7 @@ class CloudMappersTest {
             uniqueTracks = 1,
             currentStreak = 0,
             longestStreak = 0,
+            badges = 2,
             topArtists = listOf(RankedItem("Lit", "https://i.scdn.co/image/lit")),
             topTracks = listOf(RankedItem("Plain", "http://example.com/plain")),
         )
@@ -40,6 +41,7 @@ class CloudMappersTest {
 
         assertEquals(listOf(CloudTopItemDto("Lit", imageUrl = "https://i.scdn.co/image/lit")), dto.topArtists)
         assertEquals(listOf(CloudTopItemDto("Plain")), dto.topTracks)
+        assertEquals(2, dto.badges)
     }
 
     @Test
@@ -71,6 +73,7 @@ class CloudMappersTest {
             uniqueTracks = 1,
             currentStreak = 0,
             longestStreak = 0,
+            badges = 4,
             topArtists = listOf(CloudTopItemDto("Lit", imageUrl = "https://i.scdn.co/image/lit"), CloudTopItemDto("None")),
             topTracks = listOf(CloudTopItemDto("Bad", imageUrl = "javascript:alert(1)")),
         )
@@ -78,6 +81,7 @@ class CloudMappersTest {
         val stats = dto.toModel()
 
         assertEquals(listOf(RankedItem("Lit", "https://i.scdn.co/image/lit"), RankedItem("None")), stats.topArtists)
+        assertEquals(4, stats.badges)
         assertEquals(listOf(RankedItem("Bad")), stats.topTracks)
     }
 

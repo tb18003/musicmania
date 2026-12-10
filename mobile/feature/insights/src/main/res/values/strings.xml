@@ -47,4 +47,36 @@
         <item quantity="one">After %1$d day away</item>
         <item quantity="other">After %1$d days away</item>
     </plurals>
+    <string name="feature_insights_challenges">This week\'s challenges</string>
+    <plurals name="feature_insights_challenges_days_left">
+        <item quantity="one">Last day: the week resets tomorrow</item>
+        <item quantity="other">%1$d days left this week</item>
+    </plurals>
+    <string name="feature_insights_challenge_explorer">Explorer</string>
+    <string name="feature_insights_challenge_variety">Variety</string>
+    <string name="feature_insights_challenge_consistency">Consistency</string>
+    <plurals name="feature_insights_challenge_explorer_goal">
+        <item quantity="one">Discover %1$d artist you have never listened to</item>
+        <item quantity="other">Discover %1$d artists you have never listened to</item>
+    </plurals>
+    <plurals name="feature_insights_challenge_variety_goal">
+        <item quantity="one">Listen to %1$d different artist</item>
+        <item quantity="other">Listen to %1$d different artists</item>
+    </plurals>
+    <plurals name="feature_insights_challenge_consistency_goal">
+        <item quantity="one">Listen to music on %1$d day</item>
+        <item quantity="other">Listen to music on %1$d different days</item>
+    </plurals>
+    <string name="feature_insights_challenge_progress_description">%1$s: %2$d of %3$d</string>
+    <string name="feature_insights_badges">Badges</string>
+    <plurals name="feature_insights_badge_description">
+        <item quantity="one">%1$s badge, earned %2$d time</item>
+        <item quantity="other">%1$s badge, earned %2$d times</item>
+    </plurals>
+    <plurals name="feature_insights_perfect_weeks">
+        <item quantity="one">%1$d perfect week: every challenge completed</item>
+        <item quantity="other">%1$d perfect weeks: every challenge completed</item>
+    </plurals>
+    <string name="feature_insights_badges_none">Complete a challenge to earn your first badge</string>
+    <string name="feature_insights_badges_perfect_hint">Complete all three in one week for a perfect week</string>
 </resources>

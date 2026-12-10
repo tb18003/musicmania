@@ -137,6 +137,14 @@ private fun Header(name: String, entry: LeaderboardEntry?, metric: LeaderboardMe
 @Composable
 private fun FriendDetails(stats: FriendStats) {
     StatsRow(stats)
+    if (stats.badges > 0) {
+        Spacer(Modifier.height(12.dp))
+        Text(
+            pluralStringResource(R.plurals.feature_leaderboard_badges, stats.badges, stats.badges),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     if (stats.topArtists.isNotEmpty()) {
         SectionTitle(stringResource(R.string.feature_leaderboard_top_artists))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -276,6 +284,7 @@ internal val previewFriend = FriendStats(
     currentStreak = 30,
     topArtists = listOf("Coral Echo", "Nova Lights", "Velvet Static", "Paper Moons", "Glass Harbor").map(::RankedItem),
     topTracks = listOf("Low Tide", "Neon Rain", "Afterglow", "Static Hearts", "Orbit").map(::RankedItem),
+    badges = 3,
 )
 
 @Preview

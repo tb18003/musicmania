@@ -35,6 +35,7 @@ test('joining the ranking uploads aggregates only, then shows friends; it can be
     'uniqueTracks',
     'currentStreak',
     'longestStreak',
+    'badges',
     'topArtists',
     'topTracks',
   ]
@@ -54,6 +55,7 @@ test('joining the ranking uploads aggregates only, then shows friends; it can be
   const dialog = page.getByRole('dialog', { name: 'Ana' })
   await expect(dialog).toBeVisible()
   await expect(dialog.getByText('Friend Favourite')).toBeVisible()
+  await expect(dialog.getByText('🏅 3 weekly-challenge badges in this period')).toBeVisible()
   await expect(dialog.getByText('Friend Anthem')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
