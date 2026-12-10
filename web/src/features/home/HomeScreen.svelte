@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
   import Artwork from '$lib/ui/components/Artwork.svelte'
+  import Vinyl from '$lib/ui/components/Vinyl.svelte'
   import Button from '$lib/ui/components/Button.svelte'
   import Card from '$lib/ui/components/Card.svelte'
   import Notice from '$lib/ui/components/Notice.svelte'
@@ -68,7 +69,13 @@
   {#if state.nowPlaying}
     <Card title={ui.t('home_now_playing')} {play} index={1}>
       <div class="row">
-        <Artwork imageUrl={state.nowPlaying.imageUrl} title={state.nowPlaying.trackName} size={56} />
+        <Vinyl
+          imageUrl={state.nowPlaying.imageUrl}
+          title={state.nowPlaying.trackName}
+          spinning={state.nowPlaying.isPlaying}
+          still={ui.reduceMotion}
+          size={72}
+        />
         <div class="text">
           <strong>{state.nowPlaying.trackName}</strong>
           <span>{state.nowPlaying.artistName}{state.nowPlaying.isPlaying ? '' : ` · ${ui.t('home_paused')}`}</span>
