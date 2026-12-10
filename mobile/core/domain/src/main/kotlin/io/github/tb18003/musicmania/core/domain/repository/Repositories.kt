@@ -101,6 +101,12 @@ interface HistoryRepository {
 
     fun observeEventCount(): Flow<Int>
 
+    /**
+     * Visits every play inside [range], oldest first, reading the database in chunks so years of
+     * imported history never sit in memory at once.
+     */
+    suspend fun scan(range: DateRange, visit: (PlayEvent) -> Unit)
+
     /** Pulls `/me/player/recently-played` since the last cursor. Returns inserted plays. */
     suspend fun syncRecentlyPlayed(): DataResult<Int>
 }

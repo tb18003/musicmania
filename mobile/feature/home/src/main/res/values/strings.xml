@@ -20,4 +20,11 @@
     <string name="feature_home_insights_body">Your listening clock, streaks and habits.</string>
     <string name="feature_home_import_title">Lifetime stats</string>
     <string name="feature_home_import_body">Import your Spotify history for free.</string>
+    <string name="feature_home_on_this_day">Around this date, years ago</string>
+    <plurals name="feature_home_years_ago">
+        <item quantity="one">%1$d year ago</item>
+        <item quantity="other">%1$d years ago</item>
+    </plurals>
+    <string name="feature_home_easter_egg_teaser">Psst… this band has a story</string>
+    <string name="feature_home_easter_egg_smiths">Summer loved The Smiths too. Spoiler: this is not a love story.</string>
 </resources>

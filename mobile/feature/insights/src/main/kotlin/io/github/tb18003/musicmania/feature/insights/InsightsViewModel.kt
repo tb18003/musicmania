@@ -11,10 +11,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.tb18003.musicmania.core.domain.usecase.GetInsightsUseCase
+import io.github.tb18003.musicmania.core.domain.usecase.GetListeningStoriesUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.Insights
+import io.github.tb18003.musicmania.core.model.ListeningStories
 import io.github.tb18003.musicmania.core.model.TimeRange
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
@@ -27,6 +30,8 @@ data class InsightsUiState(
     val insights: Insights? = null,
     /** 7 rows (Mon..Sun) x 24 columns of listened milliseconds. */
     val heatmap: List<List<Long>> = emptyList(),
+    /** Sessions, obsessions and rediscoveries; null while the history is being read. */
+    val stories: ListeningStories? = null,
 ) {
     val isLoading: Boolean get() = insights == null
     val isEmpty: Boolean get() = insights != null && insights.comparison.current.streams == 0
@@ -36,14 +41,19 @@ data class InsightsUiState(
 class InsightsViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     getInsights: GetInsightsUseCase,
+    getStories: GetListeningStoriesUseCase,
 ) : ViewModel() {
     private val range = savedStateHandle.getStateFlow(KEY_RANGE, TimeRange.SIX_MONTHS)
 
     val uiState: StateFlow<InsightsUiState> = range
         .flatMapLatest { r ->
-            getInsights(r)
-                .map { insights -> InsightsUiState(r, insights, heatmapGrid(insights)) }
-                .onStart { emit(InsightsUiState(r)) }
+            // Stories read the whole history: the SQL aggregates show up first, stories when ready.
+            combine(
+                getInsights(r).map<Insights, Insights?> { it }.onStart { emit(null) },
+                getStories(r).map<ListeningStories, ListeningStories?> { it }.onStart { emit(null) },
+            ) { insights, stories ->
+                InsightsUiState(r, insights, insights?.let(::heatmapGrid).orEmpty(), stories)
+            }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), InsightsUiState())
 

@@ -120,6 +120,19 @@ internal class DefaultHistoryRepository @Inject constructor(
 
     override fun observeEventCount(): Flow<Int> = dao.observeCount()
 
+    override suspend fun scan(range: DateRange, visit: (PlayEvent) -> Unit) {
+        var afterAt = Long.MIN_VALUE
+        var afterId = Long.MIN_VALUE
+        while (true) {
+            val chunk = dao.chunk(range.startMs, range.endMs, afterAt, afterId, SCAN_CHUNK)
+            chunk.forEach { visit(it.toModel()) }
+            val last = chunk.lastOrNull() ?: return
+            if (chunk.size < SCAN_CHUNK) return
+            afterAt = last.playedAt
+            afterId = last.id
+        }
+    }
+
     /**
      * `recently-played` only returns the last 50 plays, hence the periodic background
      * sync. It does not report how long a track was played; Spotify only lists plays
@@ -170,6 +183,7 @@ internal class DefaultHistoryRepository @Inject constructor(
 
     private companion object {
         const val PAGE_SIZE = 50
+        const val SCAN_CHUNK = 2_000
         const val SUNDAY = 7
     }
 }

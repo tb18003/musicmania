@@ -14,6 +14,7 @@
   import { errorMessageKey, formatMinutes, formatNumber, formatRelative } from '$lib/ui/format'
   import { detailHref } from '$lib/ui/links'
   import { entrance, entrances } from '$lib/ui/motion'
+  import EasterEggFrame from './EasterEggFrame.svelte'
   import type { HomeState } from './HomeViewModel.svelte'
 
   interface Props {
@@ -67,21 +68,23 @@
   {/if}
 
   {#if state.nowPlaying}
-    <Card title={ui.t('home_now_playing')} {play} index={1}>
-      <div class="row">
-        <Vinyl
-          imageUrl={state.nowPlaying.imageUrl}
-          title={state.nowPlaying.trackName}
-          spinning={state.nowPlaying.isPlaying}
-          still={ui.reduceMotion}
-          size={72}
-        />
-        <div class="text">
-          <strong>{state.nowPlaying.trackName}</strong>
-          <span>{state.nowPlaying.artistName}{state.nowPlaying.isPlaying ? '' : ` · ${ui.t('home_paused')}`}</span>
+    <EasterEggFrame easterEgg={state.easterEgg}>
+      <Card title={ui.t('home_now_playing')} {play} index={1}>
+        <div class="row">
+          <Vinyl
+            imageUrl={state.nowPlaying.imageUrl}
+            title={state.nowPlaying.trackName}
+            spinning={state.nowPlaying.isPlaying}
+            still={ui.reduceMotion}
+            size={72}
+          />
+          <div class="text">
+            <strong>{state.nowPlaying.trackName}</strong>
+            <span>{state.nowPlaying.artistName}{state.nowPlaying.isPlaying ? '' : ` · ${ui.t('home_paused')}`}</span>
+          </div>
         </div>
-      </div>
-    </Card>
+      </Card>
+    </EasterEggFrame>
   {/if}
 
   {#if !state.loading && state.totalPlays === 0}
@@ -140,8 +143,34 @@
     {/if}
   {/if}
 
+  {#if state.onThisDay.length > 0}
+    <Card title={ui.t('home_on_this_day')} {play} index={6}>
+      <ul class="memories">
+        {#each state.onThisDay as memory (memory.yearsAgo)}
+          <li>
+            <a
+              class="memory"
+              href={detailHref({
+                kind: 'track',
+                name: memory.track.item.name,
+                artist: memory.track.item.artistName,
+                id: memory.track.item.id,
+                imageUrl: memory.track.item.imageUrl,
+              })}
+            >
+              <Artwork imageUrl={memory.track.item.imageUrl} title={memory.track.item.name} size={132} />
+              <span class="years">{ui.tp('home_years_ago', memory.yearsAgo, { count: number(memory.yearsAgo) })}</span>
+              <strong>{memory.track.item.name}</strong>
+              <span class="artist">{memory.track.item.artistName}</span>
+            </a>
+          </li>
+        {/each}
+      </ul>
+    </Card>
+  {/if}
+
   {#if state.totalPlays > 0}
-    <Card title={ui.t('recap_open_title')} {play} index={6}>
+    <Card title={ui.t('recap_open_title')} {play} index={7}>
       <p class="muted">{ui.t('recap_open_body')}</p>
       <div class="card-action"><a class="cta" href="#/recap">{ui.t('recap_open')}</a></div>
     </Card>
@@ -222,6 +251,43 @@
   .text span {
     color: var(--on-surface-variant);
     font-size: 0.9rem;
+  }
+  .memories {
+    list-style: none;
+    margin: 0 calc(-1 * var(--space-4));
+    padding: 0 var(--space-4);
+    display: flex;
+    gap: var(--space-3);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  .memories li {
+    flex: none;
+    width: 132px;
+    scroll-snap-align: start;
+  }
+  .memory {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .memory strong,
+  .memory span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .years {
+    margin-top: var(--space-2);
+    color: var(--primary);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .artist {
+    color: var(--on-surface-variant);
+    font-size: 0.88rem;
   }
   .actions {
     display: flex;

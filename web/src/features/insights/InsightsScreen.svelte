@@ -19,6 +19,7 @@
   import type { MessageKey } from '$lib/ui/i18n/en'
   import { entrances } from '$lib/ui/motion'
   import type { InsightsState } from './InsightsViewModel.svelte'
+  import StoriesCards from './StoriesCards.svelte'
 
   interface Props {
     state: InsightsState
@@ -180,12 +181,14 @@
         {/if}
       </Card>
 
-      <Card title={ui.t('recap_open_title')} {play} index={6}>
+      <StoriesCards stories={insights.stories} {play} index={6} />
+
+      <Card title={ui.t('recap_open_title')} {play} index={9}>
         <p class="muted">{ui.t('recap_open_body')}</p>
         <a class="cta" href="#/recap">{ui.t('recap_open')}</a>
       </Card>
 
-      <Card title={ui.t('insights_milestones')} {play} index={7}>
+      <Card title={ui.t('insights_milestones')} {play} index={10}>
         <p class="muted">{ui.tp('insights_milestones_achieved', achieved)}</p>
         <ul class="goals">
           {#each goals as goal (goal.type)}

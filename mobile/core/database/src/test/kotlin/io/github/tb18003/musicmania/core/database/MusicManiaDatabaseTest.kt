@@ -69,6 +69,35 @@ class MusicManiaDatabaseTest {
     }
 
     @Test
+    fun chunksPageThroughTheWindowWithoutSkippingTies() = runTest {
+        val dao = db.playEventDao()
+        // Three plays share a timestamp: keyset paging must not lose or repeat any of them.
+        dao.insertAll(
+            listOf(
+                play("Before", "Band", base - 1),
+                play("A", "Band", base),
+                play("B", "Band", base),
+                play("C", "Band", base),
+                play("D", "Band", base + 10),
+                play("After", "Band", base + 1_000),
+            ),
+        )
+        val seen = mutableListOf<String>()
+        var afterAt = Long.MIN_VALUE
+        var afterId = Long.MIN_VALUE
+        do {
+            val chunk = dao.chunk(base, base + 1_000, afterAt, afterId, limit = 2)
+            seen += chunk.map { it.trackName }
+            chunk.lastOrNull()?.let {
+                afterAt = it.playedAt
+                afterId = it.id
+            }
+        } while (chunk.size == 2)
+
+        assertEquals(listOf("A", "B", "C", "D"), seen)
+    }
+
+    @Test
     fun summaryCountsOnlyPlaysOver30sAsStreams() = runTest {
         val dao = db.playEventDao()
         dao.insertAll(listOf(play("A", "X", base), play("B", "Y", base + 1_000, ms = 5_000), play("A", "X", base + 2_000)))

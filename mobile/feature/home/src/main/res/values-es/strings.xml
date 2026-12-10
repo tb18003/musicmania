@@ -20,4 +20,12 @@
     <string name="feature_home_insights_body">Tu reloj de escucha, rachas y hábitos.</string>
     <string name="feature_home_import_title">Estadísticas de siempre</string>
     <string name="feature_home_import_body">Importa tu historial de Spotify gratis.</string>
+    <string name="feature_home_on_this_day">Por estas fechas, hace años</string>
+    <plurals name="feature_home_years_ago">
+        <item quantity="one">Hace %1$d año</item>
+        <item quantity="many">Hace %1$d años</item>
+        <item quantity="other">Hace %1$d años</item>
+    </plurals>
+    <string name="feature_home_easter_egg_teaser">Psst… este grupo tiene historia</string>
+    <string name="feature_home_easter_egg_smiths">A Summer también le encantaban The Smiths. Spoiler: esto no es una historia de amor.</string>
 </resources>
