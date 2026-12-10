@@ -1,9 +1,9 @@
 [versions]
 kotlin = "2.4.21"
-ktor = "3.6.1"
+ktor = "3.6.2"
 serialization = "1.13.0"
 hikari = "7.1.0"
-postgresql = "42.7.14"
+postgresql = "42.7.15"
 caffeine = "3.3.1"
 logback = "1.6.8"
 # Tests
@@ -12,7 +12,7 @@ okhttp = "5.5.1"
 embeddedPostgres = "2.2.3"
 # Postgres 17, the same major version as the hosted Supabase project.
 # Same major as production (Supabase runs Postgres 17); Dependabot ignores majors (dependabot.yml).
-embeddedPostgresBinaries = "17.11.0"
+embeddedPostgresBinaries = "17.12.0"
 # Static analysis (same versions as mobile/)
 detekt = "2.0.0-alpha.6"
 spotless = "8.12.0"
