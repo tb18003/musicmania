@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.5.0",
+    "notes": {
+      "en": [
+        "Now playing spins on a vinyl record, and a cover wall shows your tops sized by streams.",
+        "Home remembers what you played on this day in past years; Insights adds sessions, obsessions and rediscoveries.",
+        "All-time tops show ▲▼ NEW against a week ago, and the ranking shows your musical compatibility with each friend.",
+        "Weekly challenges (Explorer, Variety, Consistency) earn badges, also visible to your friends."
+      ],
+      "es": [
+        "Lo que suena gira en un vinilo, y un muro de portadas muestra tus tops a tamaño según escuchas.",
+        "Inicio recuerda qué escuchabas este día en años anteriores; Insights suma sesiones, obsesiones y redescubrimientos.",
+        "Los tops de siempre muestran ▲▼ NUEVO frente a hace una semana, y el ranking tu compatibilidad musical con cada amigo.",
+        "Los retos semanales (Explorador, Variedad, Constancia) dan insignias, visibles también para tus amigos."
+      ]
+    }
+  },
+  {
     "version": "0.4.1",
     "notes": {
       "en": [
