@@ -5,6 +5,7 @@
  */
 
 import type { DetailKind, DetailTarget } from '$lib/model/detail'
+import { TIME_RANGES } from '$lib/model/top'
 
 const MAX_NAME = 200
 const MAX_URL = 2048
@@ -17,6 +18,7 @@ export function detailHref(target: Omit<DetailTarget, 'id' | 'imageUrl'> & Parti
   if (target.artist) params.set('artist', target.artist)
   if (target.id) params.set('id', target.id)
   if (target.imageUrl) params.set('image', target.imageUrl)
+  if (target.range && target.range !== 'LIFETIME') params.set('range', target.range)
   return `#/detail?${params}`
 }
 
@@ -33,7 +35,9 @@ export function detailTarget(params: Readonly<Record<string, string>>): DetailTa
   const id = params.id && SPOTIFY_ID.test(params.id) ? params.id : null
   const image = params.image
   const imageUrl = image?.startsWith('https://') && image.length <= MAX_URL ? image : null
-  return { kind, name, artist: kind === 'artist' ? '' : artist, id, imageUrl }
+  const range = TIME_RANGES.find((value) => value === params.range && value !== 'LIFETIME')
+  const base = { kind, name, artist: kind === 'artist' ? '' : artist, id, imageUrl }
+  return range ? { ...base, range } : base
 }
 
 /** "Open in Spotify" (the app if installed, the web player otherwise). */

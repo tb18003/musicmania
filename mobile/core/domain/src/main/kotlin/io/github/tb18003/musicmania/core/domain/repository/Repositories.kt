@@ -90,11 +90,12 @@ interface HistoryRepository {
     /** Number of artists whose first-ever play falls inside [range]. */
     fun observeNewArtists(range: DateRange): Flow<Int>
 
-    fun observeTrackStats(trackName: String, artistName: String): Flow<ItemStats>
+    /** Stats of one track's streams inside [range], or over the whole history when it is null. */
+    fun observeTrackStats(trackName: String, artistName: String, range: DateRange?): Flow<ItemStats>
 
-    fun observeArtistStats(artistName: String): Flow<ItemStats>
+    fun observeArtistStats(artistName: String, range: DateRange?): Flow<ItemStats>
 
-    fun observeAlbumStats(albumName: String, artistName: String): Flow<ItemStats>
+    fun observeAlbumStats(albumName: String, artistName: String, range: DateRange?): Flow<ItemStats>
 
     fun observeHistoryStart(): Flow<Instant?>
 

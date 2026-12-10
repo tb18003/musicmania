@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import type { TimeRange } from './top'
+
 /** What a detail screen shows, like DetailDestination on Android. */
 export type DetailKind = 'track' | 'artist' | 'album'
 
@@ -14,6 +16,8 @@ export interface DetailTarget {
   readonly artist: string
   readonly id: string | null
   readonly imageUrl: string | null
+  /** The period the stats cover (the one selected in Top); absent means lifetime. */
+  readonly range?: TimeRange
 }
 
 /** Your own numbers for one track, artist or album (ItemStats). */

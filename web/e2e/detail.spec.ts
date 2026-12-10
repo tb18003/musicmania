@@ -26,8 +26,9 @@ test('history and top rows open the detail screen; broken links go home', async 
   await page.getByText('Artists').click()
   await page.getByRole('link', { name: /Coral Echo/ }).click()
   await expect(page.getByRole('heading', { name: 'Coral Echo' })).toBeVisible()
-  // Synced on sign-in: two plays of Low Tide by Coral Echo.
+  // Synced on sign-in: two plays of Low Tide by Coral Echo, inside the selected 4 weeks.
   await expect(page.getByText('Streams', { exact: true })).toBeVisible()
+  await expect(page.getByText('Last 4 weeks')).toBeVisible()
 
   await page.goto('./#/detail?kind=playlist&name=nope')
   await expect(page.getByRole('heading', { name: /Hi, E2E Tester/ })).toBeVisible()

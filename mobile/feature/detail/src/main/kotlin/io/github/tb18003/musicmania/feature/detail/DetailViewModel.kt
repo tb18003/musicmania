@@ -14,6 +14,7 @@ import io.github.tb18003.musicmania.core.domain.usecase.ObserveAlbumDetailUseCas
 import io.github.tb18003.musicmania.core.domain.usecase.ObserveArtistDetailUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.ObserveTrackDetailUseCase
 import io.github.tb18003.musicmania.core.model.ItemStats
+import io.github.tb18003.musicmania.core.model.TimeRange
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -38,6 +39,8 @@ data class DetailUiState(
     val subtitle: String,
     val imageUrl: String?,
     val sharedKeyArtist: String,
+    /** The period the stats cover: the one selected where the item was opened, lifetime by default. */
+    val range: TimeRange = TimeRange.LIFETIME,
     val stats: ItemStats? = null,
     val genres: List<String> = emptyList(),
     val releaseYear: String? = null,
@@ -57,6 +60,8 @@ class DetailViewModel @Inject constructor(
     private val name: String = savedStateHandle[ARG_NAME] ?: ""
     private val artist: String = savedStateHandle[ARG_ARTIST] ?: ""
     private val imageUrl: String? = savedStateHandle[ARG_IMAGE]
+    private val range: TimeRange =
+        TimeRange.entries.firstOrNull { it.name == savedStateHandle.get<String>(ARG_RANGE) } ?: TimeRange.LIFETIME
 
     private val initial = DetailUiState(
         kind = kind,
@@ -64,10 +69,11 @@ class DetailViewModel @Inject constructor(
         subtitle = artist,
         imageUrl = imageUrl,
         sharedKeyArtist = if (kind == DetailKind.ARTIST) "" else artist,
+        range = range,
     )
 
     val uiState: StateFlow<DetailUiState> = when (kind) {
-        DetailKind.TRACK -> observeTrack(id, name, artist).map { detail ->
+        DetailKind.TRACK -> observeTrack(id, name, artist, range).map { detail ->
             val track = detail.metadata
             initial.copy(
                 imageUrl = track?.album?.imageUrl ?: imageUrl,
@@ -77,7 +83,7 @@ class DetailViewModel @Inject constructor(
                 spotifyUri = track?.spotifyUri,
             )
         }
-        DetailKind.ARTIST -> observeArtist(id, name).map { detail ->
+        DetailKind.ARTIST -> observeArtist(id, name, range).map { detail ->
             val metadata = detail.metadata
             initial.copy(
                 imageUrl = metadata?.imageUrl ?: imageUrl,
@@ -86,7 +92,7 @@ class DetailViewModel @Inject constructor(
                 spotifyUri = metadata?.spotifyUri,
             )
         }
-        DetailKind.ALBUM -> observeAlbum(id, name, artist).map { detail ->
+        DetailKind.ALBUM -> observeAlbum(id, name, artist, range).map { detail ->
             val album = detail.metadata
             initial.copy(
                 imageUrl = album?.imageUrl ?: imageUrl,
@@ -105,6 +111,7 @@ class DetailViewModel @Inject constructor(
         const val ARG_NAME = "name"
         const val ARG_ARTIST = "artist"
         const val ARG_IMAGE = "imageUrl"
+        const val ARG_RANGE = "range"
         private const val STOP_TIMEOUT_MS = 5_000L
         private const val YEAR_LENGTH = 4
     }

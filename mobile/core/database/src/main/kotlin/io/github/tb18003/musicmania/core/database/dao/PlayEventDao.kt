@@ -169,52 +169,58 @@ interface PlayEventDao {
         """
         SELECT COUNT(*) AS streams, COALESCE(SUM(msPlayed), 0) AS listenedMs, MIN(playedAt) AS firstPlayed, MAX(playedAt) AS lastPlayed
         FROM play_events WHERE trackName = :trackName AND artistName = :artistName AND msPlayed >= $STREAM_MS
+          AND playedAt >= :from AND playedAt < :to
         """,
     )
-    fun observeTrackTotals(trackName: String, artistName: String): Flow<ItemTotalsRow>
+    fun observeTrackTotals(trackName: String, artistName: String, from: Long, to: Long): Flow<ItemTotalsRow>
 
     @Query(
         """
         SELECT strftime('%Y-%m', playedAt / 1000, 'unixepoch', 'localtime') AS month, COUNT(*) AS streams
         FROM play_events WHERE trackName = :trackName AND artistName = :artistName AND msPlayed >= $STREAM_MS
+          AND playedAt >= :from AND playedAt < :to
         GROUP BY month ORDER BY month
         """,
     )
-    fun observeTrackMonthly(trackName: String, artistName: String): Flow<List<MonthRow>>
+    fun observeTrackMonthly(trackName: String, artistName: String, from: Long, to: Long): Flow<List<MonthRow>>
 
     @Query(
         """
         SELECT COUNT(*) AS streams, COALESCE(SUM(msPlayed), 0) AS listenedMs, MIN(playedAt) AS firstPlayed, MAX(playedAt) AS lastPlayed
         FROM play_events WHERE artistName = :artistName AND msPlayed >= $STREAM_MS
+          AND playedAt >= :from AND playedAt < :to
         """,
     )
-    fun observeArtistTotals(artistName: String): Flow<ItemTotalsRow>
+    fun observeArtistTotals(artistName: String, from: Long, to: Long): Flow<ItemTotalsRow>
 
     @Query(
         """
         SELECT strftime('%Y-%m', playedAt / 1000, 'unixepoch', 'localtime') AS month, COUNT(*) AS streams
         FROM play_events WHERE artistName = :artistName AND msPlayed >= $STREAM_MS
+          AND playedAt >= :from AND playedAt < :to
         GROUP BY month ORDER BY month
         """,
     )
-    fun observeArtistMonthly(artistName: String): Flow<List<MonthRow>>
+    fun observeArtistMonthly(artistName: String, from: Long, to: Long): Flow<List<MonthRow>>
 
     @Query(
         """
         SELECT COUNT(*) AS streams, COALESCE(SUM(msPlayed), 0) AS listenedMs, MIN(playedAt) AS firstPlayed, MAX(playedAt) AS lastPlayed
         FROM play_events WHERE albumName = :albumName AND artistName = :artistName AND msPlayed >= $STREAM_MS
+          AND playedAt >= :from AND playedAt < :to
         """,
     )
-    fun observeAlbumTotals(albumName: String, artistName: String): Flow<ItemTotalsRow>
+    fun observeAlbumTotals(albumName: String, artistName: String, from: Long, to: Long): Flow<ItemTotalsRow>
 
     @Query(
         """
         SELECT strftime('%Y-%m', playedAt / 1000, 'unixepoch', 'localtime') AS month, COUNT(*) AS streams
         FROM play_events WHERE albumName = :albumName AND artistName = :artistName AND msPlayed >= $STREAM_MS
+          AND playedAt >= :from AND playedAt < :to
         GROUP BY month ORDER BY month
         """,
     )
-    fun observeAlbumMonthly(albumName: String, artistName: String): Flow<List<MonthRow>>
+    fun observeAlbumMonthly(albumName: String, artistName: String, from: Long, to: Long): Flow<List<MonthRow>>
 
     companion object {
         const val STREAM_MS = 30_000L

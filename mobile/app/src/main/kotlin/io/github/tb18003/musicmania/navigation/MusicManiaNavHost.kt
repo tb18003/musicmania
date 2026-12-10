@@ -63,9 +63,13 @@ fun MusicManiaNavHost(navController: NavHostController, snackbarHostState: Snack
         onOpenSettings = { navController.navigate(SettingsDestination) },
     )
     val topActions = TopActions(
-        onTrackClick = { navController.navigateToTrack(it.id, it.name, it.primaryArtistName, it.album.imageUrl) },
-        onArtistClick = { navController.navigateToArtist(it.id, it.name, it.imageUrl) },
-        onAlbumClick = { navController.navigateToAlbum(it.album.id, it.album.name, it.artistName, it.album.imageUrl) },
+        onTrackClick = { track, range ->
+            navController.navigateToTrack(track.id, track.name, track.primaryArtistName, track.album.imageUrl, range)
+        },
+        onArtistClick = { artist, range -> navController.navigateToArtist(artist.id, artist.name, artist.imageUrl, range) },
+        onAlbumClick = { album, range ->
+            navController.navigateToAlbum(album.album.id, album.album.name, album.artistName, album.album.imageUrl, range)
+        },
     )
     val openImport: () -> Unit = { navController.navigate(ImportDestination) }
 

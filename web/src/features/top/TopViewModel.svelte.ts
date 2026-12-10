@@ -30,25 +30,32 @@ export interface TopState {
 }
 
 const toRows = {
-  tracks: (result: TopResult<TopTrack>): TopRow[] =>
+  tracks: (result: TopResult<TopTrack>, range: TimeRange): TopRow[] =>
     result.items.map((r) => ({
       key: `${r.item.id ?? r.item.name}|${r.item.artistName}`,
       title: r.item.name,
       subtitle: r.item.artistName,
       imageUrl: r.item.imageUrl,
       ranked: r,
-      detail: { kind: 'track', name: r.item.name, artist: r.item.artistName, id: r.item.id, imageUrl: r.item.imageUrl },
+      detail: {
+        kind: 'track',
+        name: r.item.name,
+        artist: r.item.artistName,
+        id: r.item.id,
+        imageUrl: r.item.imageUrl,
+        range,
+      },
     })),
-  artists: (result: TopResult<TopArtist>): TopRow[] =>
+  artists: (result: TopResult<TopArtist>, range: TimeRange): TopRow[] =>
     result.items.map((r) => ({
       key: r.item.id ?? r.item.name,
       title: r.item.name,
       subtitle: r.item.genres.slice(0, 2).join(', ') || null,
       imageUrl: r.item.imageUrl,
       ranked: r,
-      detail: { kind: 'artist', name: r.item.name, artist: '', id: r.item.id, imageUrl: r.item.imageUrl },
+      detail: { kind: 'artist', name: r.item.name, artist: '', id: r.item.id, imageUrl: r.item.imageUrl, range },
     })),
-  albums: (result: TopResult<TopAlbum>): TopRow[] =>
+  albums: (result: TopResult<TopAlbum>, range: TimeRange): TopRow[] =>
     result.items.map((r) => ({
       key: r.item.key,
       title: r.item.name,
@@ -62,6 +69,7 @@ const toRows = {
         artist: r.item.artistName,
         id: r.item.key.includes('|') ? null : r.item.key,
         imageUrl: r.item.imageUrl,
+        range,
       },
     })),
 }
@@ -110,15 +118,15 @@ export class TopViewModel {
     switch (kind) {
       case 'tracks': {
         const result = await this.#top.tracks(range, refresh)
-        return { rows: toRows.tracks(result), fetchedAt: result.fetchedAt, error: result.error }
+        return { rows: toRows.tracks(result, range), fetchedAt: result.fetchedAt, error: result.error }
       }
       case 'artists': {
         const result = await this.#top.artists(range, refresh)
-        return { rows: toRows.artists(result), fetchedAt: result.fetchedAt, error: result.error }
+        return { rows: toRows.artists(result, range), fetchedAt: result.fetchedAt, error: result.error }
       }
       case 'albums': {
         const result = await this.#top.albums(range, refresh)
-        return { rows: toRows.albums(result), fetchedAt: result.fetchedAt, error: result.error }
+        return { rows: toRows.albums(result, range), fetchedAt: result.fetchedAt, error: result.error }
       }
     }
   }
