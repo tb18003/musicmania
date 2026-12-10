@@ -39,6 +39,11 @@ updates:
       # Node types follow the Node version in use (web/.nvmrc), not the newest release.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # TypeScript 7 (native compiler) breaks openapi-typescript, svelte-check and typescript-eslint,
+      # which still need the 5.x API; forcing it would silently disable CI checks. Upgrade on purpose
+      # once they support it.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     groups:
       web-dependencies:
         patterns: ["*"]
