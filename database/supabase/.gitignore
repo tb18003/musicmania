@@ -1,0 +1,4 @@
+# Supabase CLI state: the linked project and local branches. Never commit it.
+.temp/
+.branches/
+.env
