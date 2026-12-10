@@ -20,6 +20,8 @@ import type { HistoryRepository, TopItemsRepository } from './repositories'
 import { feed, STREAM_MS, type Accumulator } from './stats'
 
 export const TOP_LIST_SIZE = 50
+/** Local lists move against the same ranking as it stood this long ago (LOCAL_MOVEMENT_WINDOW). */
+export const LOCAL_MOVEMENT_WINDOW_MS = 7 * 24 * 60 * 60_000
 
 export const trackKey = (track: TopTrack) => track.id ?? `${track.name}|${track.artistName}`
 export const artistKey = (artist: TopArtist) => artist.id ?? artist.name
@@ -102,20 +104,28 @@ export class StreamRanking<T> implements Accumulator<Ranked<T>[]> {
     this.#groups.set(key, entry)
   }
 
-  result(): Ranked<T>[] {
+  #ranked() {
     return [...this.#groups.entries()]
       .sort(
         ([keyA, a], [keyB, b]) =>
           b.count.streams - a.count.streams || b.count.ms - a.count.ms || (keyA < keyB ? -1 : 1),
       )
       .slice(0, this.limit)
-      .map(([, { first, count }], index) => ({
-        rank: index + 1,
-        item: this.build(first, count),
-        movement: { kind: 'unknown' } as const,
-        streams: count.streams,
-        listenedMs: count.ms,
-      }))
+  }
+
+  /** Group keys in rank order (to compare two rankings). */
+  keys(): string[] {
+    return this.#ranked().map(([key]) => key)
+  }
+
+  result(): Ranked<T>[] {
+    return this.#ranked().map(([, { first, count }], index) => ({
+      rank: index + 1,
+      item: this.build(first, count),
+      movement: { kind: 'unknown' } as const,
+      streams: count.streams,
+      listenedMs: count.ms,
+    }))
   }
 }
 
@@ -180,27 +190,40 @@ export interface TopResult<T> {
 export class GetTopItems {
   constructor(private readonly deps: { top: TopItemsRepository; history: HistoryRepository; now: () => number }) {}
 
-  /** The all-time list, streamed over the whole history (never loaded into one array). */
-  async #lifetime<T>(accumulator: StreamRanking<T>): Promise<TopResult<T>> {
-    await this.deps.history.scan(0, this.deps.now() + 60_000, (play) => accumulator.add(play))
-    return { items: accumulator.result(), fetchedAt: null, error: null }
+  /**
+   * The all-time list, streamed over the whole history (never loaded into one array), with ▲▼ NEW
+   * against the same ranking as it stood LOCAL_MOVEMENT_WINDOW_MS earlier (like GetTop*UseCase).
+   */
+  async #lifetime<T>(ranking: () => StreamRanking<T>): Promise<TopResult<T>> {
+    const end = this.deps.now() + 60_000
+    const cutoff = end - LOCAL_MOVEMENT_WINDOW_MS
+    const current = ranking()
+    const before = ranking()
+    await this.deps.history.scan(0, end, (play) => {
+      current.add(play)
+      if (play.playedAt < cutoff) before.add(play)
+    })
+    const previousRanks = new Map(before.keys().map((key, index) => [key, index + 1]))
+    const movements = rankMovements(current.keys(), previousRanks)
+    const items = current.result().map((item, index) => ({ ...item, movement: movements[index] ?? item.movement }))
+    return { items, fetchedAt: null, error: null }
   }
 
   async tracks(range: TimeRange, refresh = false): Promise<TopResult<TopTrack>> {
-    if (!isApiBacked(range)) return this.#lifetime(topTracksAccumulator())
+    if (!isApiBacked(range)) return this.#lifetime(() => topTracksAccumulator())
     const { list, error } = await this.deps.top.topTracks(range, { refresh })
     return { items: list ? rankList(list, trackKey) : [], fetchedAt: list?.fetchedAt ?? null, error }
   }
 
   async artists(range: TimeRange, refresh = false): Promise<TopResult<TopArtist>> {
-    if (!isApiBacked(range)) return this.#lifetime(topArtistsAccumulator())
+    if (!isApiBacked(range)) return this.#lifetime(() => topArtistsAccumulator())
     const { list, error } = await this.deps.top.topArtists(range, { refresh })
     return { items: list ? rankList(list, artistKey) : [], fetchedAt: list?.fetchedAt ?? null, error }
   }
 
   /** Albums are derived: Borda count over top tracks (API ranges) or streams (lifetime). */
   async albums(range: TimeRange, refresh = false): Promise<TopResult<TopAlbum>> {
-    if (!isApiBacked(range)) return this.#lifetime(topAlbumsAccumulator())
+    if (!isApiBacked(range)) return this.#lifetime(() => topAlbumsAccumulator())
     const { list, error } = await this.deps.top.topTracks(range, { refresh })
     const items = albumsFromTracks(list?.items ?? []).map((item, index) => ({
       rank: index + 1,

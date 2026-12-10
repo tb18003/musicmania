@@ -6,8 +6,10 @@
 
 import { describe, expect, it } from 'vitest'
 import type { TopTrack } from '$lib/model/top'
+import { InMemoryHistoryRepository } from '$testing/fakes'
 import { play } from '$testing/fixtures'
-import { albumsFromTracks, localTopAlbums, localTopArtists, localTopTracks, rankMovements } from './top'
+import type { TopItemsRepository } from './repositories'
+import { albumsFromTracks, GetTopItems, localTopAlbums, localTopArtists, localTopTracks, rankMovements } from './top'
 
 const track = (id: string, albumId: string | null = null): TopTrack => ({
   id,
@@ -72,5 +74,43 @@ describe('local tops (PlayEventDao queries)', () => {
       ['X', 2, 400_000],
     ])
     expect(localTopAlbums(plays).map((r) => r.item.name)).toEqual(['Alpha', 'Beta'])
+  })
+})
+
+describe('lifetime movement (same cases as UseCasesTest.kt)', () => {
+  const NOW = Date.UTC(2026, 5, 15, 12)
+  const DAY = 24 * 60 * 60_000
+  // The lifetime list never asks Spotify.
+  const top = (history: InMemoryHistoryRepository) =>
+    new GetTopItems({ top: {} as TopItemsRepository, history, now: () => NOW })
+
+  it('compares with the ranking a week ago', async () => {
+    const history = new InMemoryHistoryRepository()
+    await history.addPlays([
+      play({ trackName: 'Old', playedAt: NOW - 900 * DAY }),
+      play({ trackName: 'Old', playedAt: NOW - 900 * DAY + 600_000 }),
+      play({ trackName: 'Rising', playedAt: NOW - 30 * DAY }),
+      play({ trackName: 'Rising', playedAt: NOW }),
+      play({ trackName: 'Rising', playedAt: NOW - 600_000 }),
+      play({ trackName: 'Fresh', playedAt: NOW - 1_200_000 }),
+    ])
+
+    const { items } = await top(history).tracks('LIFETIME')
+
+    expect(items.map((item) => item.item.name)).toEqual(['Rising', 'Old', 'Fresh'])
+    expect(items.map((item) => item.movement)).toEqual([
+      { kind: 'up', places: 1 },
+      { kind: 'down', places: 1 },
+      { kind: 'new' },
+    ])
+  })
+
+  it('without plays older than a week movement is unknown', async () => {
+    const history = new InMemoryHistoryRepository()
+    await history.addPlays([play({ trackName: 'Y', playedAt: NOW })])
+
+    const { items } = await top(history).tracks('LIFETIME')
+
+    expect(items.map((item) => item.movement)).toEqual([{ kind: 'unknown' }])
   })
 })

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -36,6 +37,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -46,8 +49,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import io.github.tb18003.musicmania.core.designsystem.chart.RingProgress
 import io.github.tb18003.musicmania.core.designsystem.component.Artwork
 import io.github.tb18003.musicmania.core.designsystem.theme.MusicManiaTheme
+import io.github.tb18003.musicmania.core.model.Compatibility
 import io.github.tb18003.musicmania.core.model.FriendStats
 import io.github.tb18003.musicmania.core.model.LeaderboardEntry
 import io.github.tb18003.musicmania.core.model.LeaderboardMetric
@@ -92,7 +97,11 @@ internal fun FriendDialogContent(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                else -> FriendDetails(stats)
+                else -> {
+                    // Comparing with myself would always say 100 %.
+                    selected.compatibility?.takeUnless { entry?.isMe == true }?.let { CompatibilityCard(it) }
+                    FriendDetails(stats)
+                }
             }
         }
     }
@@ -149,6 +158,41 @@ private fun FriendDetails(stats: FriendStats) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+@Composable
+private fun CompatibilityCard(compatibility: Compatibility) {
+    val description = stringResource(R.string.feature_leaderboard_compatibility_description, compatibility.score)
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).semantics(mergeDescendants = true) {},
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(COMPATIBILITY_RING.dp).clearAndSetSemantics {
+                    contentDescription = description
+                },
+                contentAlignment = Alignment.Center,
+            ) {
+                RingProgress(compatibility.score / PERCENT, Modifier.fillMaxSize(), strokeWidthDp = 6f)
+                Text("${compatibility.score}%", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.feature_leaderboard_compatibility), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    if (compatibility.sharedArtists.isEmpty()) {
+                        stringResource(R.string.feature_leaderboard_compatibility_none)
+                    } else {
+                        stringResource(R.string.feature_leaderboard_compatibility_shared, compatibility.sharedArtists.joinToString(", "))
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
 }
 
@@ -216,6 +260,8 @@ private fun TrackRow(position: Int, track: RankedItem) {
 }
 
 private const val TOP_SHOWN = 5
+private const val COMPATIBILITY_RING = 64
+private const val PERCENT = 100f
 private const val LOADING_HEIGHT = 160
 
 /** On tablets and in landscape the card keeps a readable width instead of stretching. */

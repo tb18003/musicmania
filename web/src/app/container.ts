@@ -76,7 +76,7 @@ export function createContainer(): Container {
     detail: new GetItemDetail({ history, remote, now }),
     importer: new WorkerStreamingHistoryImporter(),
     cloud,
-    leaderboard: new GetLeaderboard({ cloud, now }),
+    leaderboard: new GetLeaderboard({ cloud, history, now }),
     publish: new PublishListeningStats({ cloud, history, now }),
     spotifyUserId: () => (myId ??= remote.me().then((me) => (me.ok ? me.data.id : null))),
     session: new DefaultSessionRepository(db, () => auth.forget()),

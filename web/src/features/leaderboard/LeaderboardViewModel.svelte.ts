@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import type { Compatibility } from '$lib/domain/compatibility'
 import type { GetLeaderboard, PublishListeningStats } from '$lib/domain/leaderboard'
 import type { CloudRepository } from '$lib/domain/repositories'
 import {
@@ -28,6 +29,8 @@ export interface SelectedFriend {
   spotifyUserId: string
   stats: FriendStats | null
   loading: boolean
+  /** My local tops for the period against theirs; null without data. */
+  compatibility: Compatibility | null
 }
 
 export interface LeaderboardState {
@@ -92,10 +95,13 @@ export class LeaderboardViewModel {
 
   /** Opens a friend's details (a dialog) and loads their stats for the selected period. */
   async openFriend(spotifyUserId: string): Promise<void> {
-    this.state.selected = { spotifyUserId, stats: null, loading: true }
-    const result = await this.#deps.leaderboard.friend(spotifyUserId, this.state.period)
+    this.state.selected = { spotifyUserId, stats: null, loading: true, compatibility: null }
+    const period = this.state.period
+    const result = await this.#deps.leaderboard.friend(spotifyUserId, period)
+    const stats = result.ok ? result.data : null
+    const compatibility = stats ? await this.#deps.leaderboard.compatibility(period, stats) : null
     if (this.state.selected?.spotifyUserId === spotifyUserId) {
-      this.state.selected = { spotifyUserId, stats: result.ok ? result.data : null, loading: false }
+      this.state.selected = { spotifyUserId, stats, loading: false, compatibility }
     }
   }
 

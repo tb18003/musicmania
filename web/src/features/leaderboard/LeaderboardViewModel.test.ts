@@ -8,19 +8,21 @@ import { describe, expect, it } from 'vitest'
 import { GetLeaderboard, PublishListeningStats } from '$lib/domain/leaderboard'
 import type { LeaderboardEntry } from '$lib/model/leaderboard'
 import { FakeCloudRepository, InMemoryHistoryRepository } from '$testing/fakes'
+import { play } from '$testing/fixtures'
 import { LeaderboardViewModel } from './LeaderboardViewModel.svelte'
 
 const NOW = () => new Date(2026, 10, 25, 18).getTime()
 
 function setup() {
   const cloud = new FakeCloudRepository()
+  const history = new InMemoryHistoryRepository()
   const vm = new LeaderboardViewModel({
     cloud,
-    leaderboard: new GetLeaderboard({ cloud, now: NOW }),
+    leaderboard: new GetLeaderboard({ cloud, history, now: NOW }),
     publish: new PublishListeningStats({ cloud, history: new InMemoryHistoryRepository(), now: NOW }),
     spotifyUserId: async () => 'my-spotify-id',
   })
-  return { cloud, vm }
+  return { cloud, history, vm }
 }
 
 const entries: LeaderboardEntry[] = [
@@ -117,20 +119,40 @@ describe('LeaderboardViewModel (same cases as LeaderboardViewModelTest.kt)', () 
       topTracks: [{ name: 'Low Tide', imageUrl: null }],
     })
     const opening = vm.openFriend('ana')
-    expect(vm.state.selected).toEqual({ spotifyUserId: 'ana', stats: null, loading: true })
+    expect(vm.state.selected).toEqual({ spotifyUserId: 'ana', stats: null, loading: true, compatibility: null })
     await opening
     expect(vm.state.selected?.loading).toBe(false)
     expect(vm.state.selected?.stats?.topArtists).toEqual([
       { name: 'Coral Echo', imageUrl: 'https://i.scdn.co/image/coral' },
     ])
+    expect(vm.state.selected?.compatibility).toBeNull() // nothing played locally this week
     vm.closeFriend()
     expect(vm.state.selected).toBeNull()
+  })
+
+  it('a friend shows how compatible our weeks are', async () => {
+    const { cloud, history, vm } = setup()
+    await history.addPlays([play({ trackName: 'Low Tide', artistName: 'Coral Echo', playedAt: NOW() - 60_000 })])
+    cloud.friends.set('ana', {
+      spotifyUserId: 'ana',
+      displayName: 'Ana',
+      minutes: 10,
+      streams: 3,
+      uniqueArtists: 1,
+      currentStreak: 1,
+      topArtists: [{ name: 'Coral Echo', imageUrl: null }],
+      topTracks: [{ name: 'Low Tide', imageUrl: null }],
+    })
+
+    await vm.openFriend('ana')
+
+    expect(vm.state.selected?.compatibility).toEqual({ score: 100, sharedArtists: ['Coral Echo'] })
   })
 
   it('a friend whose stats cannot be loaded ends loading without stats', async () => {
     const { vm } = setup()
     await vm.openFriend('nobody')
-    expect(vm.state.selected).toEqual({ spotifyUserId: 'nobody', stats: null, loading: false })
+    expect(vm.state.selected).toEqual({ spotifyUserId: 'nobody', stats: null, loading: false, compatibility: null })
   })
 
   it('closing before the stats arrive keeps the dialog closed', async () => {

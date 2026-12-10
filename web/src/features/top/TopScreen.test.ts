@@ -75,7 +75,7 @@ describe('TopScreen', () => {
       props: { state: state({ range: 'LIFETIME', rows: [], fetchedAt: null }), now: NOW, ...handlers },
       context: context(),
     })
-    expect(screen.getByText('From your history on this device')).toBeTruthy()
+    expect(screen.getByText('From your history on this device · ▲▼ against 7 days ago')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Refresh' })).toBeNull()
     await fireEvent.click(screen.getByRole('button', { name: 'Import my Spotify history' }))
     expect(handlers.onimport).toHaveBeenCalledOnce()
