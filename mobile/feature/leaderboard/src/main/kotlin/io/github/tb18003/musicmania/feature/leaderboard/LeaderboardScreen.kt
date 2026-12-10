@@ -135,7 +135,7 @@ fun LeaderboardScreen(state: LeaderboardUiState, actions: LeaderboardActions, mo
 @Composable
 private fun Selectors(state: LeaderboardUiState, actions: LeaderboardActions) {
     val periods = LeaderboardPeriod.entries
-    val metrics = LeaderboardMetric.entries
+    val metrics = LeaderboardMetric.availableFor(state.period)
     Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SegmentedSelector(
             options = periods.map { stringResource(it.label) },
@@ -144,7 +144,7 @@ private fun Selectors(state: LeaderboardUiState, actions: LeaderboardActions) {
         )
         SegmentedSelector(
             options = metrics.map { stringResource(it.label) },
-            selectedIndex = metrics.indexOf(state.metric),
+            selectedIndex = metrics.indexOf(state.metric).coerceAtLeast(0),
             onSelect = { actions.onMetric(metrics[it]) },
         )
     }
@@ -195,7 +195,19 @@ private fun RankingRow(entry: LeaderboardEntry, metric: LeaderboardMetric, onCli
                     )
                 }
             }
-            Text(formatValue(metric, entry.value), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Column(horizontalAlignment = Alignment.End) {
+                Text(formatValue(metric, entry.value), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                entry.longestStreak?.takeIf { metric == LeaderboardMetric.STREAK }?.let { best ->
+                    Text(
+                        stringResource(
+                            R.string.feature_leaderboard_best_streak,
+                            pluralStringResource(R.plurals.feature_leaderboard_days, best, best),
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
     }
 }

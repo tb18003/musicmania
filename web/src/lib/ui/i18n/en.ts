@@ -65,6 +65,10 @@ export const en = {
   detail_genres: 'Genres',
   detail_open_spotify: 'Open in Spotify',
   detail_no_plays: 'No streams of this in your history on this device yet.',
+  detail_no_plays_period: 'No streams of this in this period.',
+  detail_period_FOUR_WEEKS: 'Last 4 weeks',
+  detail_period_SIX_MONTHS: 'Last 6 months',
+  detail_period_ONE_YEAR: 'Last year',
   detail_open: 'Details of {name}',
   home_settings: 'Settings',
 
@@ -111,6 +115,7 @@ export const en = {
   ranking_metric: 'Rank by',
   ranking_metric_minutes: 'Minutes',
   ranking_metric_streams: 'Streams',
+  ranking_best_streak: 'Best: {value}',
   ranking_metric_streak: 'Streak',
   ranking_metric_artists: 'Artists',
   ranking_period: 'Period',

@@ -157,7 +157,8 @@ class LeaderboardRepository(private val db: Database) {
         // Column names come from the Metric enum, never from the request.
         c.queryList(
             """
-            select spotify_user_id, display_name, avatar_url, ${metric.valueColumn} as value, ${metric.rankColumn} as rank
+            select spotify_user_id, display_name, avatar_url, ${metric.valueColumn} as value, ${metric.rankColumn} as rank,
+                longest_streak
             from musicmania.leaderboard
             where period_kind = ? and period_start = ?
             order by rank, display_name nulls last, spotify_user_id
@@ -173,6 +174,7 @@ class LeaderboardRepository(private val db: Database) {
                 avatarUrl = rs.getString("avatar_url"),
                 value = rs.getInt("value"),
                 isMe = id == me,
+                longestStreak = rs.getInt("longest_streak"),
             )
         }
     }

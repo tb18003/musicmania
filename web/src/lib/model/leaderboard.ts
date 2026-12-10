@@ -8,6 +8,11 @@
 export type LeaderboardMetric = 'minutes' | 'streams' | 'streak' | 'unique_artists'
 export type LeaderboardPeriod = 'week' | 'month' | 'year' | 'all_time'
 export const LEADERBOARD_PERIODS: readonly LeaderboardPeriod[] = ['week', 'month', 'year', 'all_time']
+export const LEADERBOARD_METRICS: readonly LeaderboardMetric[] = ['minutes', 'streams', 'streak', 'unique_artists']
+
+/** A streak runs across period boundaries, so it is only ranked over all time (LeaderboardMetric.isAvailableFor). */
+export const isMetricAvailable = (metric: LeaderboardMetric, period: LeaderboardPeriod): boolean =>
+  metric !== 'streak' || period === 'all_time'
 
 export interface LeaderboardEntry {
   readonly rank: number
@@ -16,6 +21,8 @@ export interface LeaderboardEntry {
   readonly avatarUrl: string | null
   readonly value: number
   readonly isMe: boolean
+  /** Best streak ever (days); null when the server does not report it. */
+  readonly longestStreak: number | null
 }
 
 export interface CloudProfile {

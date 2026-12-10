@@ -30,4 +30,5 @@
     <string name="feature_leaderboard_not_allowlisted_title">Aún no estás en la lista</string>
     <string name="feature_leaderboard_not_allowlisted_message">Este ranking es privado. Envía tu ID de Spotify al administrador para que te añada.</string>
     <string name="feature_leaderboard_copy_id">Copiar ID de Spotify</string>
+    <string name="feature_leaderboard_best_streak">Mejor: %1$s</string>
 </resources>

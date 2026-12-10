@@ -148,6 +148,8 @@ data class LeaderboardEntry(
     val avatarUrl: String?,
     val value: Int,
     val isMe: Boolean,
+    /** Longest streak ever in the period, shown next to the current one in the streak ranking. */
+    val longestStreak: Int = 0,
 )
 
 @Serializable

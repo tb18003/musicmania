@@ -67,6 +67,10 @@ export const es: Messages = {
   detail_genres: 'Géneros',
   detail_open_spotify: 'Abrir en Spotify',
   detail_no_plays: 'Aún no hay streams de esto en tu historial en este dispositivo.',
+  detail_no_plays_period: 'No hay streams de esto en este periodo.',
+  detail_period_FOUR_WEEKS: 'Últimas 4 semanas',
+  detail_period_SIX_MONTHS: 'Últimos 6 meses',
+  detail_period_ONE_YEAR: 'Último año',
   detail_open: 'Detalles de {name}',
   home_settings: 'Ajustes',
 
@@ -113,6 +117,7 @@ export const es: Messages = {
   ranking_metric: 'Ordenar por',
   ranking_metric_minutes: 'Minutos',
   ranking_metric_streams: 'Streams',
+  ranking_best_streak: 'Mejor: {value}',
   ranking_metric_streak: 'Racha',
   ranking_metric_artists: 'Artistas',
   ranking_period: 'Periodo',

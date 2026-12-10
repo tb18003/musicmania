@@ -166,9 +166,26 @@ function fakeCloud(route: Route, url: URL, method: string, body: string | null, 
       cloud.deleted = true
       return empty()
     case 'GET /v1/leaderboards': {
-      const entries = [{ rank: 1, spotifyUserId: 'ana', displayName: 'Ana', value: 1_510, isMe: false }]
+      const streak = url.searchParams.get('metric') === 'streak'
+      const entries = [
+        {
+          rank: 1,
+          spotifyUserId: 'ana',
+          displayName: 'Ana',
+          value: streak ? 30 : 1_510,
+          isMe: false,
+          longestStreak: 41,
+        },
+      ]
       if (cloud.sharing && cloud.uploads.length > 0)
-        entries.push({ rank: 2, spotifyUserId: 'e2e', displayName: 'E2E Tester', value: 10, isMe: true })
+        entries.push({
+          rank: 2,
+          spotifyUserId: 'e2e',
+          displayName: 'E2E Tester',
+          value: streak ? 1 : 10,
+          isMe: true,
+          longestStreak: 2,
+        })
       return ok({ metric: url.searchParams.get('metric'), period: url.searchParams.get('period'), entries })
     }
     case 'GET /v1/users/ana/stats':

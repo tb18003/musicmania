@@ -24,8 +24,16 @@ function setup() {
 }
 
 const entries: LeaderboardEntry[] = [
-  { rank: 1, spotifyUserId: 'ana', displayName: 'Ana', avatarUrl: null, value: 1_510, isMe: false },
-  { rank: 2, spotifyUserId: 'me', displayName: 'Me', avatarUrl: null, value: 1_240, isMe: true },
+  {
+    rank: 1,
+    spotifyUserId: 'ana',
+    displayName: 'Ana',
+    avatarUrl: null,
+    value: 1_510,
+    isMe: false,
+    longestStreak: null,
+  },
+  { rank: 2, spotifyUserId: 'me', displayName: 'Me', avatarUrl: null, value: 1_240, isMe: true, longestStreak: null },
 ]
 
 describe('LeaderboardViewModel (same cases as LeaderboardViewModelTest.kt)', () => {
@@ -78,9 +86,22 @@ describe('LeaderboardViewModel (same cases as LeaderboardViewModelTest.kt)', () 
     const { cloud, vm } = setup()
     cloud.profile = { ...cloud.profile, sharingEnabled: true }
     cloud.entries = entries
-    await vm.selectMetric('streak')
+    await vm.selectMetric('streams')
     await vm.selectPeriod('year')
-    expect(cloud.leaderboardRequests.at(-1)).toEqual(['streak', 'year', '2026-01-01'])
+    expect(cloud.leaderboardRequests.at(-1)).toEqual(['streams', 'year', '2026-01-01'])
+  })
+
+  it('the streak is only ranked over all time, other periods fall back to minutes', async () => {
+    const { cloud, vm } = setup()
+    cloud.profile = { ...cloud.profile, sharingEnabled: true }
+    cloud.entries = entries
+    await vm.selectPeriod('all_time')
+    await vm.selectMetric('streak')
+    expect(cloud.leaderboardRequests.at(-1)?.slice(0, 2)).toEqual(['streak', 'all_time'])
+
+    await vm.selectPeriod('week')
+    expect(vm.state.metric).toBe('minutes')
+    expect(cloud.leaderboardRequests.at(-1)?.slice(0, 2)).toEqual(['minutes', 'week'])
   })
 
   it('tapping a friend opens their details with covers, closing clears them', async () => {

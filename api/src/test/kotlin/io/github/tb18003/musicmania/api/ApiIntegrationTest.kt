@@ -228,6 +228,17 @@ class ApiIntegrationTest {
     }
 
     @Test
+    fun `the streak ranking carries each person's best streak`() = api { client ->
+        client.putJson("/v1/me/stats", "token-ana", stats(minutes = 300))
+        client.putJson("/v1/me/settings", "token-ana", """{"sharingEnabled":true}""")
+
+        val entry = client.get("/v1/leaderboards?metric=streak&start=$week") { bearerAuth("token-ana") }
+            .json()["entries"]!!.jsonArray.single().jsonObject
+        assertEquals(2, entry["value"]?.jsonPrimitive?.int)
+        assertEquals(5, entry["longestStreak"]?.jsonPrimitive?.int)
+    }
+
+    @Test
     fun `uploading again replaces the period instead of adding to it`() = api { client ->
         client.putJson("/v1/me/stats", "token-ana", stats(minutes = 300))
         client.putJson("/v1/me/stats", "token-ana", stats(minutes = 320))

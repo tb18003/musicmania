@@ -78,6 +78,8 @@ data class CloudLeaderboardEntryDto(
     val avatarUrl: String? = null,
     val value: Long,
     val isMe: Boolean = false,
+    /** Missing on servers older than the best-streak column. */
+    val longestStreak: Int? = null,
 )
 
 @Serializable

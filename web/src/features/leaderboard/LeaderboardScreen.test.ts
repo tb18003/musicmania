@@ -39,8 +39,24 @@ describe('LeaderboardScreen', () => {
           content: {
             kind: 'ranking',
             entries: [
-              { rank: 1, spotifyUserId: 'ana', displayName: 'Ana', avatarUrl: null, value: 12_510, isMe: false },
-              { rank: 2, spotifyUserId: 'me', displayName: 'Me', avatarUrl: null, value: 1_240, isMe: true },
+              {
+                rank: 1,
+                spotifyUserId: 'ana',
+                displayName: 'Ana',
+                avatarUrl: null,
+                value: 12_510,
+                isMe: false,
+                longestStreak: null,
+              },
+              {
+                rank: 2,
+                spotifyUserId: 'me',
+                displayName: 'Me',
+                avatarUrl: null,
+                value: 1_240,
+                isMe: true,
+                longestStreak: null,
+              },
             ],
           },
         }),
@@ -52,9 +68,43 @@ describe('LeaderboardScreen', () => {
     expect(screen.getByRole('button', { name: 'Detalles de Tú' })).toBeTruthy()
   })
 
+  it('the streak tab only exists for all time, and its rows show the best streak too', () => {
+    const entries = [
+      { rank: 1, spotifyUserId: 'ana', displayName: 'Ana', avatarUrl: null, value: 12, isMe: false, longestStreak: 30 },
+    ]
+    const { unmount } = render(LeaderboardScreen, {
+      props: { state: state({ period: 'week', content: { kind: 'ranking', entries: [] } }), ...callbacks() },
+      context: context(),
+    })
+    expect(screen.queryByRole('radio', { name: 'Racha' })).toBeNull()
+    unmount()
+
+    render(LeaderboardScreen, {
+      props: {
+        state: state({ period: 'all_time', metric: 'streak', content: { kind: 'ranking', entries } }),
+        ...callbacks(),
+      },
+      context: context(),
+    })
+    expect(screen.getByRole('radio', { name: 'Racha' })).toBeTruthy()
+    const row = screen.getByRole('button', { name: 'Detalles de Ana' }).textContent
+    expect(row).toContain('12 días')
+    expect(row).toContain('Mejor: 30 días')
+  })
+
   it('tapping a friend asks for their details; the dialog shows their covers and closes', async () => {
     const handlers = callbacks()
-    const entries = [{ rank: 1, spotifyUserId: 'ana', displayName: 'Ana', avatarUrl: null, value: 1_510, isMe: false }]
+    const entries = [
+      {
+        rank: 1,
+        spotifyUserId: 'ana',
+        displayName: 'Ana',
+        avatarUrl: null,
+        value: 1_510,
+        isMe: false,
+        longestStreak: null,
+      },
+    ]
     const { container, rerender } = render(LeaderboardScreen, {
       props: { state: state({ content: { kind: 'ranking', entries } }), ...handlers },
       context: context(),
@@ -95,7 +145,17 @@ describe('LeaderboardScreen', () => {
   })
 
   it('a friend whose stats failed to load gets a message, not an endless spinner', () => {
-    const entries = [{ rank: 1, spotifyUserId: 'ana', displayName: 'Ana', avatarUrl: null, value: 1, isMe: false }]
+    const entries = [
+      {
+        rank: 1,
+        spotifyUserId: 'ana',
+        displayName: 'Ana',
+        avatarUrl: null,
+        value: 1,
+        isMe: false,
+        longestStreak: null,
+      },
+    ]
     render(LeaderboardScreen, {
       props: {
         state: state({

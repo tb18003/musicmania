@@ -28,6 +28,7 @@ internal class DemoLeaderboard @Inject constructor() {
         val minutes: Long,
         val streams: Int,
         val streak: Int,
+        val bestStreak: Int,
         val artists: Int,
         val topArtists: List<String>,
         val topTracks: List<String>,
@@ -40,13 +41,14 @@ internal class DemoLeaderboard @Inject constructor() {
             1_240,
             410,
             12,
+            21,
             58,
             listOf("Nova Lights", "Velvet Static", "Paper Moons"),
             listOf("Neon Rain", "Afterglow"),
         ),
-        Friend("demo_ana", "Ana", 1_510, 520, 30, 33, listOf("Coral Echo", "Nova Lights"), listOf("Low Tide", "Neon Rain")),
-        Friend("demo_bruno", "Bruno", 980, 350, 5, 71, listOf("Glass Harbor", "Saturn Kids"), listOf("Static Hearts", "Orbit")),
-        Friend("demo_carla", "Carla", 1_240, 300, 9, 44, listOf("Paper Moons", "Coral Echo"), listOf("Afterglow", "Sunday Drive")),
+        Friend("demo_ana", "Ana", 1_510, 520, 30, 45, 33, listOf("Coral Echo", "Nova Lights"), listOf("Low Tide", "Neon Rain")),
+        Friend("demo_bruno", "Bruno", 980, 350, 5, 18, 71, listOf("Glass Harbor", "Saturn Kids"), listOf("Static Hearts", "Orbit")),
+        Friend("demo_carla", "Carla", 1_240, 300, 9, 9, 44, listOf("Paper Moons", "Coral Echo"), listOf("Afterglow", "Sunday Drive")),
     )
 
     fun profile(): DataResult<CloudProfile> = DataResult.Success(CloudProfile(ME, DEMO_NAME, sharing))
@@ -69,6 +71,7 @@ internal class DemoLeaderboard @Inject constructor() {
                     avatarUrl = null,
                     value = friend.value(metric),
                     isMe = friend.id == ME,
+                    longestStreak = friend.bestStreak,
                 )
             },
         )
