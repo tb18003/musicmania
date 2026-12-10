@@ -13,7 +13,8 @@
   import { useUi } from '$lib/ui/context'
   import { errorMessageKey, formatNumber, formatRelative } from '$lib/ui/format'
   import { detailHref } from '$lib/ui/links'
-  import type { TopState } from './TopViewModel.svelte'
+  import CoverWall from './CoverWall.svelte'
+  import { wallTiles, type CoverCount, type TopState, type TopView } from './TopViewModel.svelte'
 
   interface Props {
     state: TopState
@@ -22,9 +23,11 @@
     onrange: (range: TimeRange) => void
     onrefresh: () => void
     onimport: () => void
+    onview: (view: TopView) => void
+    onwallcount: (count: CoverCount) => void
   }
 
-  let { state, now, onkind, onrange, onrefresh, onimport }: Props = $props()
+  let { state, now, onkind, onrange, onrefresh, onimport, onview, onwallcount }: Props = $props()
   const ui = useUi()
 
   const kinds = $derived<{ value: TopKind; label: string }[]>([
@@ -38,6 +41,14 @@
     { value: 'ONE_YEAR', label: ui.t('top_range_one_year') },
     { value: 'LIFETIME', label: ui.t('top_range_lifetime') },
   ])
+
+  const views = $derived<{ value: TopView; label: string }[]>([
+    { value: 'list', label: ui.t('top_view_list') },
+    { value: 'wall', label: ui.t('top_view_wall') },
+  ])
+  const wallCaption = $derived(
+    `${ui.t(`top_wall_kind_${state.kind}`)} · ${ranges.find((r) => r.value === state.range)?.label ?? ''}`,
+  )
 
   /** Visible badge and the sentence a screen reader says instead. */
   function movement(m: RankMovement): { text: string; label: string; tone: string } | null {
@@ -60,6 +71,7 @@
   <ScreenHeader title={ui.t('top_title')} />
   <SegmentedControl label={ui.t('top_kind')} options={kinds} value={state.kind} onchange={onkind} />
   <SegmentedControl label={ui.t('top_range')} options={ranges} value={state.range} onchange={onrange} />
+  <SegmentedControl label={ui.t('top_view')} options={views} value={state.view} onchange={onview} />
 
   <div class="meta">
     <span>
@@ -87,29 +99,35 @@
     {/if}
   {/if}
 
-  <ol aria-busy={state.loading}>
-    {#each state.rows as row (row.key)}
-      {@const badge = movement(row.ranked.movement)}
-      <li>
-        <a class="row" href={detailHref(row.detail)}>
-          <span class="rank" aria-label={ui.t('top_rank', { rank: row.ranked.rank })}>{row.ranked.rank}</span>
-          <Artwork imageUrl={row.imageUrl} title={row.title} size={48} round={state.kind === 'artists'} />
-          <div class="text">
-            <strong>{row.title}</strong>
-            {#if row.subtitle}<span>{row.subtitle}</span>{/if}
-            {#if row.ranked.streams !== null}
-              <span>
-                {ui.tp('home_streams', row.ranked.streams, { count: formatNumber(row.ranked.streams, ui.locale) })}
-              </span>
+  {#if state.view === 'wall'}
+    {#if state.rows.length > 0}
+      <CoverWall tiles={wallTiles(state.rows)} count={state.wallCount} caption={wallCaption} oncount={onwallcount} />
+    {/if}
+  {:else}
+    <ol aria-busy={state.loading}>
+      {#each state.rows as row (row.key)}
+        {@const badge = movement(row.ranked.movement)}
+        <li>
+          <a class="row" href={detailHref(row.detail)}>
+            <span class="rank" aria-label={ui.t('top_rank', { rank: row.ranked.rank })}>{row.ranked.rank}</span>
+            <Artwork imageUrl={row.imageUrl} title={row.title} size={48} round={state.kind === 'artists'} />
+            <div class="text">
+              <strong>{row.title}</strong>
+              {#if row.subtitle}<span>{row.subtitle}</span>{/if}
+              {#if row.ranked.streams !== null}
+                <span>
+                  {ui.tp('home_streams', row.ranked.streams, { count: formatNumber(row.ranked.streams, ui.locale) })}
+                </span>
+              {/if}
+            </div>
+            {#if badge}
+              <span class="badge {badge.tone}" role="img" aria-label={badge.label}>{badge.text}</span>
             {/if}
-          </div>
-          {#if badge}
-            <span class="badge {badge.tone}" role="img" aria-label={badge.label}>{badge.text}</span>
-          {/if}
-        </a>
-      </li>
-    {/each}
-  </ol>
+          </a>
+        </li>
+      {/each}
+    </ol>
+  {/if}
 </main>
 
 <style>

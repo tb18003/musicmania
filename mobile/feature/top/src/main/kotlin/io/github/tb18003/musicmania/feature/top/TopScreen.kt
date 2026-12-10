@@ -37,8 +37,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -94,6 +96,7 @@ data class TopActions(
     val onTrackClick: (Track, TimeRange) -> Unit = { _, _ -> },
     val onArtistClick: (Artist, TimeRange) -> Unit = { _, _ -> },
     val onAlbumClick: (TopAlbum, TimeRange) -> Unit = { _, _ -> },
+    val onOpenCoverWall: (TimeRange, TopTab) -> Unit = { _, _ -> },
 )
 
 @Composable
@@ -161,7 +164,19 @@ fun TopScreen(
     Box(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             Column(Modifier.statusBarsPadding().padding(horizontal = 20.dp).padding(top = 16.dp)) {
-                Text(stringResource(R.string.feature_top_title), style = MaterialTheme.typography.displaySmall)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.feature_top_title),
+                        style = MaterialTheme.typography.displaySmall,
+                        modifier = Modifier.weight(1f),
+                    )
+                    // Genres have no artwork, so there is no wall to build for them.
+                    AnimatedVisibility(visible = state.tab != TopTab.GENRES, enter = fadeIn(), exit = fadeOut()) {
+                        FilledTonalIconButton(onClick = { actions.onOpenCoverWall(state.range, state.tab) }) {
+                            Icon(Icons.Rounded.GridView, stringResource(R.string.feature_top_wall_title))
+                        }
+                    }
+                }
                 Spacer(Modifier.height(16.dp))
                 TimeRangeSelector(selected = state.range, onSelect = onSelectRange)
                 Spacer(Modifier.height(10.dp))

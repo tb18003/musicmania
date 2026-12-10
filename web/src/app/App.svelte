@@ -268,6 +268,8 @@
       onkind={(kind) => topVm.select(kind)}
       onrange={(range) => topVm.selectRange(range)}
       onrefresh={() => topVm.refresh()}
+      onview={(view) => topVm.showView(view)}
+      onwallcount={(count) => topVm.selectWallCount(count)}
       onimport={() => router.navigate('/import')}
     />
   {:else if router.current === '/ranking' && cloud.enabled}

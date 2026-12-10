@@ -8,6 +8,7 @@ import type { GetTopItems, TopResult } from '$lib/domain/top'
 import type { DetailTarget } from '$lib/model/detail'
 import type { AppError } from '$lib/model/result'
 import type { Ranked, TimeRange, TopAlbum, TopArtist, TopKind, TopTrack } from '$lib/model/top'
+import { weighCovers, type CoverTile } from './cover-mosaic'
 
 /** One row, whatever the kind: the screen only needs a title, a subtitle and an image. */
 export interface TopRow {
@@ -27,6 +28,28 @@ export interface TopState {
   rows: TopRow[]
   fetchedAt: number | null
   error: AppError | null
+  /** The ranking as a list, or as a shareable wall of covers. */
+  view: TopView
+  /** How many covers the wall sizes by weight. */
+  wallCount: CoverCount
+}
+
+export type TopView = 'list' | 'wall'
+/** How many covers get a size by weight on the wall (same options as the Android app). */
+export const COVER_COUNTS = [10, 20, 30] as const
+export type CoverCount = (typeof COVER_COUNTS)[number]
+
+/** The wall's covers, heaviest first: streams when known, rank otherwise. */
+export function wallTiles(rows: readonly TopRow[]): CoverTile[] {
+  return weighCovers(
+    rows.map((row) => ({
+      key: row.key,
+      title: row.title,
+      imageUrl: row.imageUrl,
+      rank: row.ranked.rank,
+      streams: row.ranked.streams,
+    })),
+  )
 }
 
 const toRows = {
@@ -82,6 +105,8 @@ export class TopViewModel {
     rows: [],
     fetchedAt: null,
     error: null,
+    view: 'list',
+    wallCount: 20,
   })
   readonly #top: GetTopItems
   #request = 0
@@ -104,6 +129,14 @@ export class TopViewModel {
     return this.load(true)
   }
 
+  showView(view: TopView) {
+    this.state.view = view
+  }
+
+  selectWallCount(count: CoverCount) {
+    this.state.wallCount = count
+  }
+
   async load(refresh = false): Promise<void> {
     // Fast switching between tabs: only the latest request may update the screen.
     const request = ++this.#request
@@ -111,7 +144,7 @@ export class TopViewModel {
     this.state.loading = true
     const { rows, fetchedAt, error } = await this.#fetch(kind, range, refresh)
     if (request !== this.#request) return
-    this.state = { kind, range, loading: false, rows, fetchedAt, error }
+    this.state = { ...this.state, kind, range, loading: false, rows, fetchedAt, error }
   }
 
   async #fetch(kind: TopKind, range: TimeRange, refresh: boolean) {

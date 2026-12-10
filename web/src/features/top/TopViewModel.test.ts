@@ -10,7 +10,7 @@ import { GetTopItems } from '$lib/domain/top'
 import type { TopArtist, TopTrack } from '$lib/model/top'
 import { InMemoryHistoryRepository } from '$testing/fakes'
 import { play } from '$testing/fixtures'
-import { TopViewModel } from './TopViewModel.svelte'
+import { TopViewModel, wallTiles, type TopRow } from './TopViewModel.svelte'
 
 const track = (id: string, artistName = 'A'): TopTrack => ({
   id,
@@ -91,5 +91,38 @@ describe('TopViewModel', () => {
     await Promise.all([slow, fast])
     expect(vm.state.kind).toBe('tracks')
     expect(vm.state.rows[0]?.title).toBe('Song 1')
+  })
+
+  it('the wall view and its size survive reloads', async () => {
+    const { vm } = setup()
+    await vm.load()
+    vm.showView('wall')
+    vm.selectWallCount(30)
+    await vm.select('artists')
+    expect(vm.state).toMatchObject({ kind: 'artists', view: 'wall', wallCount: 30 })
+  })
+})
+
+describe('wallTiles', () => {
+  const row = (key: string, imageUrl: string | null, rank: number, streams: number | null): TopRow => ({
+    key,
+    title: `Title ${key}`,
+    subtitle: null,
+    imageUrl,
+    ranked: { rank, item: null, movement: { kind: 'unknown' }, streams, listenedMs: null },
+    detail: { kind: 'track', name: key, artist: '', id: null, imageUrl },
+  })
+
+  it('tracks of the same album share one cover, weighted by their streams together', () => {
+    const rows = [row('1', 'cover-a', 1, 10), row('2', 'cover-b', 2, 8), row('3', 'cover-b', 3, 7)]
+    expect(wallTiles(rows).map((t) => [t.key, t.weight])).toEqual([
+      ['2', 15],
+      ['1', 10],
+    ])
+  })
+
+  it('without stream counts (Spotify ranges) the rank sets the weight', () => {
+    const rows = [row('1', 'cover-a', 1, null), row('2', 'cover-b', 4, null)]
+    expect(wallTiles(rows).map((t) => t.weight)).toEqual([1, 0.5])
   })
 })

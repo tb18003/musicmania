@@ -5,7 +5,13 @@
  */
 
 import { describe, expect, it, vi } from 'vitest'
-import { createShareImage, shareOrDownload, type ShareCardData } from './share-card'
+import {
+  createCoverWallImage,
+  createShareImage,
+  shareOrDownload,
+  type CoverWallData,
+  type ShareCardData,
+} from './share-card'
 
 const DATA: ShareCardData = {
   brand: 'MusicMania',
@@ -35,6 +41,25 @@ describe('createShareImage', () => {
       return PNG
     })
     expect(await createShareImage(DATA, render)).toBe(PNG)
+    expect(render.mock.calls.map((call) => call[1])).toEqual([true, false])
+  })
+})
+
+describe('createCoverWallImage', () => {
+  const WALL: CoverWallData = {
+    brand: 'MusicMania',
+    caption: 'Top albums · 4 weeks',
+    columns: 6,
+    rows: 3,
+    cells: [{ column: 0, row: 0, span: 3, cover: { title: 'Low Tide', imageUrl: 'https://i.scdn.co/image/a' } }],
+  }
+
+  it('falls back to title tiles when the covers cannot be exported', async () => {
+    const render = vi.fn(async (_: CoverWallData, withImages: boolean) => {
+      if (withImages) throw new DOMException('The operation is insecure.', 'SecurityError')
+      return PNG
+    })
+    expect(await createCoverWallImage(WALL, render)).toBe(PNG)
     expect(render.mock.calls.map((call) => call[1])).toEqual([true, false])
   })
 })
