@@ -1,5 +1,5 @@
 [versions]
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 ktor = "3.6.2"
 serialization = "1.13.0"
 hikari = "7.1.0"
@@ -14,7 +14,7 @@ embeddedPostgres = "2.2.3"
 # Same major as production (Supabase runs Postgres 17); Dependabot ignores majors (dependabot.yml).
 embeddedPostgresBinaries = "17.12.0"
 # Static analysis (same versions as mobile/)
-detekt = "2.0.0-alpha.6"
+detekt = "2.0.0-alpha.7"
 spotless = "8.12.0"
 ktlint = "1.7.1"
 kover = "0.9.11"
