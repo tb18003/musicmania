@@ -87,7 +87,7 @@ describe('HomeViewModel', () => {
 
     const stop = vm.start()
     await settle()
-    expect(vm.state.easterEgg).toBe('SMITHS')
+    expect(vm.state.easterEgg?.id).toBe('smiths')
     expect(vm.state.onThisDay.map((memory) => [memory.yearsAgo, memory.track.item.name])).toEqual([[1, 'Last Summer']])
     stop()
   })

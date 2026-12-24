@@ -27,5 +27,6 @@
         <item quantity="other">Hace %1$d años</item>
     </plurals>
     <string name="feature_home_easter_egg_teaser">Psst… este grupo tiene historia</string>
+    <string name="feature_home_easter_egg_teaser_song">Psst… esta canción tiene historia</string>
     <string name="feature_home_easter_egg_smiths">A Summer también le encantaban The Smiths. Spoiler: esto no es una historia de amor.</string>
 </resources>

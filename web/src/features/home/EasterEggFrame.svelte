@@ -7,22 +7,26 @@
   import type { Snippet } from 'svelte'
   import type { EasterEgg } from '$lib/domain/easter-eggs'
   import { useUi } from '$lib/ui/context'
+  import EasterEggMedia from './EasterEggMedia.svelte'
+  import { EASTER_EGG_CONTENTS, type EasterEggContent, type EasterEggText } from './easter-egg-content'
+  import { PRIVATE_EASTER_EGG_CONTENTS } from './private-easter-eggs'
 
   /**
    * Wraps the now-playing card: with an easter egg, a faint glow breathes behind its corner and a tiny
-   * emoji wiggles there now and then; tapping the emoji reveals the message below the card. Both loops
-   * are ambient: off with reduced motion and once opened.
+   * emoji wiggles there now and then; tapping the emoji reveals below the card what the easter egg shows
+   * (picture or GIF, text, or both). Both loops are ambient: off with reduced motion and once opened.
    */
   interface Props {
     easterEgg: EasterEgg | null
     children: Snippet
+    contents?: Readonly<Record<string, EasterEggContent>>
   }
 
-  let { easterEgg, children }: Props = $props()
+  let { easterEgg, children, contents = { ...EASTER_EGG_CONTENTS, ...PRIVATE_EASTER_EGG_CONTENTS } }: Props = $props()
   const ui = useUi()
+  const text = (value: EasterEggText) => (typeof value === 'string' ? ui.t(value) : value[ui.locale])
   let eggOpen = $state(false)
-  const EGGS = { SMITHS: { emoji: '🎬', message: 'home_easter_egg_smiths' } } as const
-  const egg = $derived(easterEgg ? EGGS[easterEgg] : null)
+  const egg = $derived(easterEgg ? (contents[easterEgg.id] ?? null) : null)
   const animate = $derived(!ui.reduceMotion && !eggOpen)
 </script>
 
@@ -35,7 +39,7 @@
     <button
       type="button"
       class="egg"
-      aria-label={ui.t('home_easter_egg_teaser')}
+      aria-label={ui.t(egg.teaser)}
       aria-expanded={eggOpen}
       aria-controls="easter-egg"
       onclick={() => (eggOpen = !eggOpen)}
@@ -45,7 +49,14 @@
   {/if}
 </div>
 {#if egg && eggOpen}
-  <p id="easter-egg" class:fade={!ui.reduceMotion}>{ui.t(egg.message)}</p>
+  <div id="easter-egg" class="reveal" class:fade={!ui.reduceMotion}>
+    {#if egg.media}
+      <EasterEggMedia media={egg.media} still={ui.reduceMotion} alt={text(egg.media.alt)} />
+    {/if}
+    {#if egg.message}
+      <p>{text(egg.message)}</p>
+    {/if}
+  </div>
 {/if}
 
 <style>
@@ -110,8 +121,14 @@
       transform: rotate(-7deg);
     }
   }
-  p {
+  .reveal {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
     margin: calc(-1 * var(--space-2)) var(--space-2) 0;
+  }
+  p {
+    margin: 0;
     color: var(--on-surface-variant);
     font-size: 0.85rem;
     font-style: italic;

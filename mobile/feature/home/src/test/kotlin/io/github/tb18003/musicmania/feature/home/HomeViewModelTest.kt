@@ -9,6 +9,7 @@ package io.github.tb18003.musicmania.feature.home
 import app.cash.turbine.test
 import io.github.tb18003.musicmania.core.common.result.AppError
 import io.github.tb18003.musicmania.core.common.result.DataResult
+import io.github.tb18003.musicmania.core.domain.stats.EasterEggs
 import io.github.tb18003.musicmania.core.domain.usecase.GetListeningOverviewUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.GetOnThisDayUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.GetTopArtistsUseCase
@@ -16,7 +17,6 @@ import io.github.tb18003.musicmania.core.domain.usecase.GetTopTracksUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.ObserveNowPlayingUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.RefreshTopItemsUseCase
 import io.github.tb18003.musicmania.core.domain.usecase.SyncListeningDataUseCase
-import io.github.tb18003.musicmania.core.model.EasterEgg
 import io.github.tb18003.musicmania.core.model.NowPlaying
 import io.github.tb18003.musicmania.core.model.TimeRange
 import io.github.tb18003.musicmania.core.model.TopList
@@ -105,7 +105,7 @@ class HomeViewModelTest {
         playback.default = DataResult.Success(NowPlaying(track, progressMs = 0, isPlaying = true, fetchedAt = TestData.NOW))
 
         viewModel().easterEgg.test {
-            assertEquals(EasterEgg.SMITHS, expectMostRecentItem())
+            assertEquals(EasterEggs.SMITHS, expectMostRecentItem()?.id)
         }
     }
 }

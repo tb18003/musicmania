@@ -5,13 +5,14 @@
  */
 
 import { dayRange, localDateOf, weekRange } from '$lib/domain/dates'
-import { easterEggFor, type EasterEgg } from '$lib/domain/easter-eggs'
+import { EASTER_EGGS, easterEggFor, type EasterEgg } from '$lib/domain/easter-eggs'
 import { onThisDay, type OnThisDay } from '$lib/domain/memories'
 import type { HistoryRepository, SpotifyRemote } from '$lib/domain/repositories'
 import { computeStreaks, summarize, topArtist, type ArtistCount } from '$lib/domain/stats'
 import type { HistorySync } from '$lib/domain/sync'
 import type { ListeningSummary, NowPlaying, Streaks, SyncStatus, UserProfile } from '$lib/model/music'
 import type { AppError } from '$lib/model/result'
+import { PRIVATE_EASTER_EGGS } from './private-easter-eggs'
 
 export interface HomeState {
   loading: boolean
@@ -103,7 +104,9 @@ export class HomeViewModel {
     if (profile.ok) this.state.profile = profile.data
     if (playing.ok) {
       this.state.nowPlaying = playing.data
-      this.state.easterEgg = playing.data ? easterEggFor([playing.data.artistName]) : null
+      this.state.easterEgg = playing.data
+        ? easterEggFor(playing.data.trackName, [playing.data.artistName], [...EASTER_EGGS, ...PRIVATE_EASTER_EGGS])
+        : null
     }
   }
 
