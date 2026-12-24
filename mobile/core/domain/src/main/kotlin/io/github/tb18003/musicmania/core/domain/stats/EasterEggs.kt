@@ -21,8 +21,12 @@ object EasterEggs {
     /** The Smiths: Tom and Summer bond over them in *(500) Days of Summer*. */
     const val SMITHS = "smiths"
 
+    /** *Tanto la quería*, only the Andy & Lucas version: a friend once sang it on a loop, nonstop. */
+    const val TANTO_LA_QUERIA = "tanto_la_queria"
+
     val catalog: List<EasterEgg> = listOf(
         EasterEgg(SMITHS, EasterEggTrigger.Artist("The Smiths")),
+        EasterEgg(TANTO_LA_QUERIA, EasterEggTrigger.Track("Tanto la quería", artist = "Andy & Lucas")),
     )
 
     /**

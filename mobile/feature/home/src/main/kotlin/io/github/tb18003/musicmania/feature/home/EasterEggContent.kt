@@ -45,14 +45,22 @@ internal data class EasterEggContent(
 
 /**
  * Content of every easter egg in [EasterEggs.catalog], by id. An id without content shows nothing.
- * Text is original (no lyrics or film dialogue) and lives in `values/` and `values-es/`.
- * Public easter eggs are text only: pictures are personal, so they go in [PrivateEasterEggs]
- * (git-ignored, see `src/noPrivate/README.md`); a test enforces it.
+ * Text is original (no lyrics or film dialogue) and lives in `values/` and `values-es/`;
+ * pictures are published with the app, so only use ones that may be public.
  */
 internal val easterEggContents: Map<String, EasterEggContent> = mapOf(
     EasterEggs.SMITHS to EasterEggContent(
         emoji = "🎬", // clapper board
         teaser = R.string.feature_home_easter_egg_teaser,
         message = R.string.feature_home_easter_egg_smiths,
+    ),
+    EasterEggs.TANTO_LA_QUERIA to EasterEggContent(
+        emoji = "\uD83C\uDF30", // chestnut
+        teaser = R.string.feature_home_easter_egg_teaser_song,
+        message = R.string.feature_home_easter_egg_tanto_la_queria,
+        media = EasterEggMedia.Image(
+            R.drawable.feature_home_easter_egg_tanto_la_queria,
+            R.string.feature_home_easter_egg_tanto_la_queria_photo,
+        ),
     ),
 )

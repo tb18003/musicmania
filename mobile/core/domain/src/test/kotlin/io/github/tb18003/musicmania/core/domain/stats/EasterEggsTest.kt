@@ -28,6 +28,13 @@ class EasterEggsTest {
     }
 
     @Test
+    fun `tanto la queria only triggers with the andy and lucas version`() {
+        assertEquals(EasterEggs.TANTO_LA_QUERIA, EasterEggs.forTrack("Tanto la quería", listOf("Andy & Lucas"))?.id)
+        assertEquals(EasterEggs.TANTO_LA_QUERIA, EasterEggs.forTrack("Tanto La Queria - Remasterizado", listOf("Andy y Lucas"))?.id)
+        assertNull(EasterEggs.forTrack("Tanto la quería", listOf("Otro Artista")))
+    }
+
+    @Test
     fun `other artists trigger nothing`() {
         assertNull(EasterEggs.forTrack("Any", listOf("Smiths Tribute Band", "Morrissey")))
         assertNull(EasterEggs.forTrack("Any", emptyList()))

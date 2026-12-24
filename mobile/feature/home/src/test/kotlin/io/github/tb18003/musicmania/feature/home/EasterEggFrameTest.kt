@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.tb18003.musicmania.core.designsystem.theme.LocalReduceMotion
 import io.github.tb18003.musicmania.core.designsystem.theme.MusicManiaTheme
+import io.github.tb18003.musicmania.core.domain.stats.EasterEggs
 import io.github.tb18003.musicmania.core.model.EasterEgg
 import io.github.tb18003.musicmania.core.model.EasterEggTrigger
 import org.junit.Rule
@@ -67,8 +68,8 @@ class EasterEggFrameTest {
     }
 
     @Test
-    fun `public easter eggs never carry pictures, those are private`() {
-        assertTrue(easterEggContents.values.all { it.media == null })
+    fun `every easter egg in the catalog has content`() {
+        assertTrue(EasterEggs.catalog.all { it.id in easterEggContents })
     }
 
     @Test

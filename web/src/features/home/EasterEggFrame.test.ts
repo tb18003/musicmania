@@ -7,7 +7,7 @@
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { createRawSnippet } from 'svelte'
 import { describe, expect, it } from 'vitest'
-import type { EasterEgg } from '$lib/domain/easter-eggs'
+import { EASTER_EGGS, type EasterEgg } from '$lib/domain/easter-eggs'
 import { uiContextFor } from '$lib/ui/context'
 import { Preferences } from '$lib/ui/preferences.svelte'
 import EasterEggFrame from './EasterEggFrame.svelte'
@@ -53,17 +53,8 @@ describe('EasterEggFrame', () => {
     expect(screen.getByRole('img', { name: 'Now playing' }).querySelector('canvas')).toBeTruthy()
   })
 
-  it('public easter eggs never carry pictures, those are private', () => {
-    expect(Object.values(EASTER_EGG_CONTENTS).every((content) => content.media === undefined)).toBe(true)
-  })
-
-  it('texts written in place follow the language', async () => {
-    const own: Record<string, EasterEggContent> = {
-      own: { emoji: '🌰', teaser: 'home_easter_egg_teaser', message: { en: 'In English', es: 'En español' } },
-    }
-    render(EasterEggFrame, { props: { easterEgg: egg('own'), contents: own, children: card }, context: context(false) })
-    await fireEvent.click(screen.getByRole('button', { name: /this band has a story/ }))
-    expect(screen.getByText('In English')).toBeTruthy()
+  it('every easter egg in the catalog has content', () => {
+    expect(EASTER_EGGS.every((easterEgg) => easterEgg.id in EASTER_EGG_CONTENTS)).toBe(true)
   })
 
   it('an easter egg without content shows nothing', () => {

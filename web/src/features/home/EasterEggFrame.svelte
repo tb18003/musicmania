@@ -8,8 +8,7 @@
   import type { EasterEgg } from '$lib/domain/easter-eggs'
   import { useUi } from '$lib/ui/context'
   import EasterEggMedia from './EasterEggMedia.svelte'
-  import { EASTER_EGG_CONTENTS, type EasterEggContent, type EasterEggText } from './easter-egg-content'
-  import { PRIVATE_EASTER_EGG_CONTENTS } from './private-easter-eggs'
+  import { EASTER_EGG_CONTENTS, type EasterEggContent } from './easter-egg-content'
 
   /**
    * Wraps the now-playing card: with an easter egg, a faint glow breathes behind its corner and a tiny
@@ -22,9 +21,8 @@
     contents?: Readonly<Record<string, EasterEggContent>>
   }
 
-  let { easterEgg, children, contents = { ...EASTER_EGG_CONTENTS, ...PRIVATE_EASTER_EGG_CONTENTS } }: Props = $props()
+  let { easterEgg, children, contents = EASTER_EGG_CONTENTS }: Props = $props()
   const ui = useUi()
-  const text = (value: EasterEggText) => (typeof value === 'string' ? ui.t(value) : value[ui.locale])
   let eggOpen = $state(false)
   const egg = $derived(easterEgg ? (contents[easterEgg.id] ?? null) : null)
   const animate = $derived(!ui.reduceMotion && !eggOpen)
@@ -51,10 +49,10 @@
 {#if egg && eggOpen}
   <div id="easter-egg" class="reveal" class:fade={!ui.reduceMotion}>
     {#if egg.media}
-      <EasterEggMedia media={egg.media} still={ui.reduceMotion} alt={text(egg.media.alt)} />
+      <EasterEggMedia media={egg.media} still={ui.reduceMotion} alt={ui.t(egg.media.alt)} />
     {/if}
     {#if egg.message}
-      <p>{text(egg.message)}</p>
+      <p>{ui.t(egg.message)}</p>
     {/if}
   </div>
 {/if}

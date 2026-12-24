@@ -154,6 +154,8 @@ export const es: Messages = {
   home_easter_egg_teaser: 'Psst… este grupo tiene historia',
   home_easter_egg_teaser_song: 'Psst… esta canción tiene historia',
   home_easter_egg_smiths: 'A Summer también le encantaban The Smiths. Spoiler: esto no es una historia de amor.',
+  home_easter_egg_tanto_la_queria: 'Otra vez no… por favor NOOOOOOO',
+  home_easter_egg_tanto_la_queria_photo: 'Un abejorro agarrado a una brizna de hierba',
 
   ranking_title: 'Ranking',
   ranking_subtitle: 'Cómo vas frente a tus amigos',

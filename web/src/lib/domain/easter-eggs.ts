@@ -21,8 +21,14 @@ export interface EasterEgg {
 /** The Smiths: Tom and Summer bond over them in *(500) Days of Summer*. */
 export const SMITHS = 'smiths'
 
+/** *Tanto la quería*, only the Andy & Lucas version: a friend once sang it on a loop, nonstop. */
+export const TANTO_LA_QUERIA = 'tanto_la_queria'
+
 /** Port of EasterEggs.catalog: same entries, same order. */
-export const EASTER_EGGS: readonly EasterEgg[] = [{ id: SMITHS, trigger: { kind: 'artist', name: 'The Smiths' } }]
+export const EASTER_EGGS: readonly EasterEgg[] = [
+  { id: SMITHS, trigger: { kind: 'artist', name: 'The Smiths' } },
+  { id: TANTO_LA_QUERIA, trigger: { kind: 'track', title: 'Tanto la quería', artist: 'Andy & Lucas' } },
+]
 
 /**
  * Lower case, without accents, with single spaces and one way of saying "and":

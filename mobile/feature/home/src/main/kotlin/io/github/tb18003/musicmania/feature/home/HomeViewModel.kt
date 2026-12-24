@@ -92,11 +92,9 @@ class HomeViewModel @Inject constructor(
     /** The nod the playing track triggers, if any. */
     val easterEgg: StateFlow<EasterEgg?> = nowPlaying
         .map { playing ->
-            playing?.let { EasterEggs.forTrack(it.track.name, it.track.artists.map { artist -> artist.name }, easterEggCatalog) }
+            playing?.let { EasterEggs.forTrack(it.track.name, it.track.artists.map { artist -> artist.name }) }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
-
-    private val easterEggCatalog = EasterEggs.catalog + PrivateEasterEggs.catalog
 
     init {
         refresh(userInitiated = false)
