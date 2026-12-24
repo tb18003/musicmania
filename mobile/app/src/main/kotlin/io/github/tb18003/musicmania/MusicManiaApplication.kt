@@ -7,11 +7,14 @@
 package io.github.tb18003.musicmania
 
 import android.app.Application
+import android.os.Build
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
+import coil3.gif.AnimatedImageDecoder
+import coil3.gif.GifDecoder
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import dagger.hilt.android.HiltAndroidApp
@@ -36,7 +39,11 @@ class MusicManiaApplication :
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
 
     override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(context)
-        .components { add(OkHttpNetworkFetcherFactory(callFactory = { imageHttpClient.get() })) }
+        .components {
+            add(OkHttpNetworkFetcherFactory(callFactory = { imageHttpClient.get() }))
+            // Animated GIFs (easter eggs): the platform decoder from Android 9, Coil's own before.
+            add(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) AnimatedImageDecoder.Factory() else GifDecoder.Factory())
+        }
         .crossfade(true)
         .build()
 }

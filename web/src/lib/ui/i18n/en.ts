@@ -150,6 +150,7 @@ export const en = {
   home_years_ago_one: '{count} year ago',
   home_years_ago_other: '{count} years ago',
   home_easter_egg_teaser: 'Psst… this band has a story',
+  home_easter_egg_teaser_song: 'Psst… this song has a story',
   home_easter_egg_smiths: 'Summer loved The Smiths too. Spoiler: this is not a love story.',
 
   ranking_title: 'Ranking',

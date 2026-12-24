@@ -65,8 +65,26 @@ data class OnThisDay(
     val track: TrackPlayCount,
 )
 
-/** A playful nod shown while a particular song or artist is playing. */
-enum class EasterEgg {
-    /** The Smiths: Tom and Summer bond over them in *(500) Days of Summer*. */
-    SMITHS,
+/** What makes an easter egg appear. Names are compared ignoring case, accents and extra spaces. */
+sealed interface EasterEggTrigger {
+    /** Any track by this artist, as main or featured artist. */
+    data class Artist(val name: String) : EasterEggTrigger
+
+    /**
+     * This song; with [artist], only by that artist. Version suffixes of the playing title, such as
+     * " - Remastered 2011" or " (Live)", are ignored.
+     */
+    data class Track(
+        val title: String,
+        val artist: String? = null,
+    ) : EasterEggTrigger
 }
+
+/**
+ * A playful nod shown while a particular song or artist is playing. The catalog only says when it
+ * appears; what it shows (emoji, text, picture or GIF) is looked up by [id] in the UI.
+ */
+data class EasterEgg(
+    val id: String,
+    val trigger: EasterEggTrigger,
+)

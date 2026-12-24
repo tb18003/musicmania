@@ -67,7 +67,7 @@ describe('HomeScreen', () => {
             progressMs: 1,
             durationMs: 2,
           },
-          easterEgg: 'SMITHS',
+          easterEgg: { id: 'smiths', trigger: { kind: 'artist', name: 'The Smiths' } },
           onThisDay: [
             { yearsAgo: 1, track: { rank: 1, item: track, movement: { kind: 'unknown' }, streams: 3, listenedMs: 1 } },
           ],

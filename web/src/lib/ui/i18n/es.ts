@@ -152,6 +152,7 @@ export const es: Messages = {
   home_years_ago_one: 'Hace {count} año',
   home_years_ago_other: 'Hace {count} años',
   home_easter_egg_teaser: 'Psst… este grupo tiene historia',
+  home_easter_egg_teaser_song: 'Psst… esta canción tiene historia',
   home_easter_egg_smiths: 'A Summer también le encantaban The Smiths. Spoiler: esto no es una historia de amor.',
 
   ranking_title: 'Ranking',
