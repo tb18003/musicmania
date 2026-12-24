@@ -12,6 +12,8 @@ class HiltConventionPlugin : Plugin<Project> {
             pluginManager.apply("com.google.devtools.ksp")
             dependencies {
                 add("ksp", libs.lib("hilt-compiler"))
+                // Hilt 2.61 bundles a Kotlin metadata reader that stops at 2.4; use the one of our Kotlin.
+                add("ksp", libs.lib("kotlin-metadata-jvm"))
             }
 
             pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {

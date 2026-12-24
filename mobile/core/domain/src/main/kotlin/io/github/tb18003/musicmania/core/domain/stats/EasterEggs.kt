@@ -59,6 +59,6 @@ object EasterEggs {
     private val DIACRITICS = Regex("\\p{M}+")
     private val SPACES = Regex("\\s+")
     private val AND = Regex(" (and|y|&) ")
-    private val BRACKETS = Regex("[(\\[][^)\\]]*[)\\]]")
+    private val BRACKETS = Regex("""[(\[][^)\]]*[)\]]""")
     private const val VERSION_SEPARATOR = " - "
 }
