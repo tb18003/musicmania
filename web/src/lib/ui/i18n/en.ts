@@ -152,6 +152,8 @@ export const en = {
   home_easter_egg_teaser: 'Psst… this band has a story',
   home_easter_egg_teaser_song: 'Psst… this song has a story',
   home_easter_egg_smiths: 'Summer loved The Smiths too. Spoiler: this is not a love story.',
+  home_easter_egg_tanto_la_queria: 'Not again… please NOOOOOOO',
+  home_easter_egg_tanto_la_queria_photo: 'A bumblebee clinging to a blade of grass',
 
   ranking_title: 'Ranking',
   ranking_subtitle: 'How you compare with your friends',

@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { easterEggFor, SMITHS, type EasterEgg } from './easter-eggs'
+import { easterEggFor, SMITHS, TANTO_LA_QUERIA, type EasterEgg } from './easter-eggs'
 
 // Same cases as EasterEggsTest.kt.
 const catalog: EasterEgg[] = [
@@ -19,6 +19,12 @@ describe('easterEggFor', () => {
   it('the smiths trigger the summer nod, whatever the casing or the featured artists', () => {
     expect(easterEggFor('There Is a Light', ['The Smiths'])?.id).toBe(SMITHS)
     expect(easterEggFor('Any', ['Morrissey', ' the smiths '])?.id).toBe(SMITHS)
+  })
+
+  it('tanto la queria only triggers with the andy and lucas version', () => {
+    expect(easterEggFor('Tanto la quería', ['Andy & Lucas'])?.id).toBe(TANTO_LA_QUERIA)
+    expect(easterEggFor('Tanto La Queria - Remasterizado', ['Andy y Lucas'])?.id).toBe(TANTO_LA_QUERIA)
+    expect(easterEggFor('Tanto la quería', ['Otro Artista'])).toBeNull()
   })
 
   it('other artists trigger nothing', () => {

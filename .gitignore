@@ -40,7 +40,3 @@ release/
 *.apk
 *.aab
 
-# Private easter eggs (personal photos): local builds only, never committed.
-# See mobile/feature/home/src/noPrivate/README.md
-/mobile/feature/home/src/private/
-/web/src/features/home/private/

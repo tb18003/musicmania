@@ -66,7 +66,7 @@ import io.github.tb18003.musicmania.core.model.EasterEgg
 internal fun EasterEggFrame(
     easterEgg: EasterEgg?,
     modifier: Modifier = Modifier,
-    contents: Map<String, EasterEggContent> = easterEggContents + PrivateEasterEggs.contents,
+    contents: Map<String, EasterEggContent> = easterEggContents,
     content: @Composable () -> Unit,
 ) {
     val egg = easterEgg?.let { contents[it.id] }
