@@ -1,8 +1,8 @@
 [versions]
 # Build
 agp = "9.5.3"
-kotlin = "2.4.21"
-ksp = "2.3.14"
+kotlin = "2.5.0"
+ksp = "2.3.15"
 compileSdk = "37"
 # Minor API level: Compose 1.13 (BOM 2026.11) requires compiling against Android 37.1.
 compileSdkMinor = "1"
