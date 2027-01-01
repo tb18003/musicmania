@@ -10,7 +10,7 @@ minSdk = "26"
 targetSdk = "36"
 javaTarget = "17"
 # AndroidX
-androidxCore = "1.17.0"
+androidxCore = "1.20.0"
 androidxActivity = "1.11.0"
 androidxLifecycle = "2.9.4"
 androidxNavigation = "2.10.2"
